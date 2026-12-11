@@ -1,3 +1,4 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MutationConfig = require(script.Parent:WaitForChild("MutationConfig"))
 local RarityConfig = require(script.Parent:WaitForChild("RarityConfig"))
 
@@ -105,6 +106,70 @@ function FishModelBuilder.Build(species, mutationName, traitName, pos, scaleMul)
 	end
 	local acc = species.Accent or rarityInfo.Color
 	local style = species.Style or "Fish"
+
+	-- Use real textured 3D Mesh from ReplicatedStorage.FishMeshes if available!
+	local meshFolder = ReplicatedStorage:FindFirstChild("FishMeshes")
+	local imported = meshFolder and meshFolder:FindFirstChild(species.Id)
+	if imported then
+		local model = Instance.new("Model")
+		model.Name = "FishModel_" .. species.Id
+		local clone = imported:Clone()
+		clone.Parent = model
+
+		for _, d in ipairs(model:GetDescendants()) do
+			if d:IsA("BasePart") then
+				d.Anchored = false
+				d.CanCollide = false
+				d.Massless = true
+				d.CastShadow = true
+				if mut.Name ~= "Normal" then
+					d.Color = d.Color:Lerp(mut.Color, 0.5)
+				end
+			end
+		end
+
+		local _, bSize = model:GetBoundingBox()
+		local targetLen = (species.Scale or 1) * 2.2 * (scaleMul or 1)
+		if traitName == "Khổng Lồ" then targetLen *= 1.25 end
+		local maxAxis = math.max(bSize.X, bSize.Y, bSize.Z, 0.1)
+		model:ScaleTo(targetLen / maxAxis)
+
+		local root = clone:IsA("BasePart") and clone or clone:FindFirstChildWhichIsA("BasePart", true)
+		if root then
+			root.Name = "Root"
+			root.Anchored = true
+			model.PrimaryPart = root
+			for _, d in ipairs(model:GetDescendants()) do
+				if d:IsA("BasePart") and d ~= root then
+					local wc = Instance.new("WeldConstraint")
+					wc.Part0 = root
+					wc.Part1 = d
+					wc.Parent = root
+				end
+			end
+			model:PivotTo(CFrame.new(pos))
+
+			local light = Instance.new("PointLight")
+			light.Color = (mut.Name ~= "Normal") and mut.Color or rarityInfo.Color
+			light.Range = 9 * s
+			light.Brightness = rarityInfo.Index >= 5 and 1.6 or 1.0
+			light.Parent = root
+
+			if rarityInfo.Index >= 3 or mut.Name ~= "Normal" then
+				local hl = Instance.new("Highlight")
+				hl.FillTransparency = 1
+				hl.OutlineColor = (mut.Name ~= "Normal") and mut.Color or rarityInfo.Color
+				hl.OutlineTransparency = 0.25
+				hl.Parent = model
+			end
+		end
+
+		model:SetAttribute("FishId", species.Id)
+		model:SetAttribute("AnimProfile", "SmallFish")
+		model:SetAttribute("FishState", "Swimming")
+		model:SetAttribute("Mutation", mut.Name)
+		return model
+	end
 	local isHighTier = rarityInfo.Index >= 4 -- Epic+
 	local isMonster = rarityInfo.Index >= 5 or style == "Shark" or style == "Serpent" or style == "Octopus"
 

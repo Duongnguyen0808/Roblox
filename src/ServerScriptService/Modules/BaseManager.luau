@@ -126,6 +126,10 @@ function BaseManager.UpdateTankVisual(tankPart)
 		BaseManager.TankState[tankPart] = nil
 		lbl.Text = "Bể Trống"
 		lbl.TextColor3 = Color3.fromRGB(190, 210, 230)
+		if tankPart:FindFirstChild("TankPrompt") then
+			tankPart.TankPrompt.ActionText = "Đặt Cá Vào Bể"
+			tankPart.TankPrompt.ObjectText = "Bể Trống"
+		end
 		return
 	end
 
@@ -149,6 +153,10 @@ function BaseManager.UpdateTankVisual(tankPart)
 	local mutTag = (fd.Mutation and fd.Mutation ~= "Normal") and ("[" .. fd.Mutation .. "] ") or ""
 	lbl.Text = string.format("%s%s\n+%d$/s • Kho: $%d", mutTag, species.Name, inc, math.floor(state.StoredCash))
 	lbl.TextColor3 = rarityInfo.Color
+	if tankPart:FindFirstChild("TankPrompt") then
+		tankPart.TankPrompt.ActionText = "Cầm Cá / Trộm"
+		tankPart.TankPrompt.ObjectText = mutTag .. species.Name
+	end
 end
 
 function BaseManager.SyncPlayerTanksToData(player)

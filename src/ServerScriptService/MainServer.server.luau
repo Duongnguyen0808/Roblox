@@ -218,23 +218,96 @@ for i = 1, 6 do
 				local ownerId = base:GetAttribute("OwnerUserId") or 0
 				if ownerId == 0 then return end
 				local st = BaseManager.TankState[tank]
-				if not st or not st.FishData then return end
 
 				if ownerId == player.UserId then
-					local sp = FishConfig.ById[st.FishData.SpeciesId]
-					local mut = MutationConfig.ByName[st.FishData.Mutation or "Normal"] or MutationConfig.List[1]
-					local sellVal = math.max(5, math.floor(sp.Price * mut.Multiplier * 0.5)) + math.floor(st.StoredCash)
-					if st.Visual then
-						BaseManager.PlacedVisuals[st.Visual] = nil
-						st.Visual:Destroy()
+					if st and st.FishData then
+						-- Pick up fish into player's hand as a Tool
+						local fd = st.FishData
+						local sp = FishConfig.ById[fd.SpeciesId]
+						local heldCash = math.floor(st.StoredCash)
+						if st.Visual then
+							BaseManager.PlacedVisuals[st.Visual] = nil
+							st.Visual:Destroy()
+						end
+						BaseManager.TankState[tank] = nil
+						BaseManager.UpdateTankVisual(tank)
+						BaseManager.SyncPlayerTanksToData(player)
+
+						local FishModelBuilder = require(Modules:WaitForChild("FishModelBuilder"))
+						local tool = Instance.new("Tool")
+						tool.Name = sp and sp.Name or fd.SpeciesId
+						tool.RequiresHandle = true
+						tool:SetAttribute("IsHeldFish", true)
+						tool:SetAttribute("SpeciesId", fd.SpeciesId)
+						tool:SetAttribute("Mutation", fd.Mutation or "Normal")
+						tool:SetAttribute("Trait", fd.Trait or "None")
+						tool:SetAttribute("StoredCash", heldCash)
+
+						local handle = Instance.new("Part")
+						handle.Name = "Handle"
+						handle.Size = Vector3.new(0.8, 0.8, 0.8)
+						handle.Transparency = 1
+						handle.CanCollide = false
+						handle.Massless = true
+						handle.Parent = tool
+
+						if sp then
+							local vis = FishModelBuilder.Build(sp, fd.Mutation, fd.Trait, Vector3.zero, math.min(0.75, 1.1 / math.max(1, (sp.Scale or 1) ^ 0.6)))
+							for _, d in ipairs(vis:GetDescendants()) do
+								if d:IsA("BasePart") then
+									d.Anchored = false
+									d.CanCollide = false
+									d.Massless = true
+									if d ~= vis.PrimaryPart then
+										local wc = Instance.new("WeldConstraint")
+										wc.Part0 = vis.PrimaryPart
+										wc.Part1 = d
+										wc.Parent = vis.PrimaryPart
+									end
+								end
+							end
+							if vis.PrimaryPart then
+								vis.PrimaryPart.CFrame = handle.CFrame * CFrame.new(0, 0.4, -0.8)
+								local wc = Instance.new("WeldConstraint")
+								wc.Part0 = handle
+								wc.Part1 = vis.PrimaryPart
+								wc.Parent = handle
+							end
+							vis.Parent = tool
+						end
+
+						tool.Parent = player.Backpack
+						local char = player.Character
+						local hum = char and char:FindFirstChildOfClass("Humanoid")
+						if hum then hum:EquipTool(tool) end
+						gameEvent:FireClient(player, "Toast", "🐟 Đang cầm " .. (sp and sp.Name or "Cá") .. " trên tay! (Ấn E vào bể trống để đặt lại)", {95, 225, 255})
+					else
+						-- Place held fish from hand into this empty tank
+						local char = player.Character
+						local heldTool = nil
+						if char then
+							for _, ch in ipairs(char:GetChildren()) do
+								if ch:IsA("Tool") and ch:GetAttribute("IsHeldFish") then
+									heldTool = ch
+									break
+								end
+							end
+						end
+						if heldTool then
+							local fd = {
+								SpeciesId = heldTool:GetAttribute("SpeciesId"),
+								Mutation = heldTool:GetAttribute("Mutation") or "Normal",
+								Trait = heldTool:GetAttribute("Trait") or "None",
+								StoredCash = heldTool:GetAttribute("StoredCash") or 0,
+							}
+							local slot = tank:GetAttribute("Slot")
+							heldTool:Destroy()
+							BaseManager.AddFishToBase(player, fd, slot)
+							BaseManager.SyncPlayerTanksToData(player)
+							gameEvent:FireClient(player, "Toast", "✅ Đã đặt cá vào bể #" .. tostring(slot) .. "!", {85, 245, 145})
+						end
 					end
-					BaseManager.TankState[tank] = nil
-					local data = DataManager.Get(player)
-					if data then data.Cash += sellVal end
-					BaseManager.UpdateTankVisual(tank)
-					BaseManager.SyncPlayerTanksToData(player)
-					gameEvent:FireClient(player, "Toast", "Đã bán " .. sp.Name .. " nhận $" .. sellVal, {255, 210, 75})
-				else
+				elseif st and st.FishData then
 					StealManager.StartSteal(player, tank)
 				end
 			end)
