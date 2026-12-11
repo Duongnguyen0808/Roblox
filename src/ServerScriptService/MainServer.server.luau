@@ -23,12 +23,62 @@ local getDataFunc = remotes:WaitForChild("GetPlayerData")
 local world = Workspace:WaitForChild("StealAFishWorld")
 local shieldCooldowns = {}
 
+local function formatShieldTime(sec)
+	sec = math.max(0, math.ceil(sec))
+	if sec >= 60 then
+		return string.format("%d:%02d", math.floor(sec / 60), sec % 60)
+	end
+	return tostring(sec) .. "s"
+end
+
+local function updateShieldGateBanner(base, text, isEnabled)
+	local gate = base and base:FindFirstChild("ShieldGate")
+	if gate then
+		for _, ch in ipairs(gate:GetChildren()) do
+			if ch:IsA("SurfaceGui") or ch:IsA("PointLight") then
+				if isEnabled ~= nil then
+					ch.Enabled = isEnabled
+				end
+			end
+		end
+	end
+	local bsd = base and base:FindFirstChild("BaseStyleDecor")
+	local pol = bsd and bsd:FindFirstChild("BaseStylePolish")
+	local timerSign = pol and pol:FindFirstChild("BaseShieldTimerSign")
+	if timerSign then
+		timerSign.Transparency = 1 -- Always invisible canvas (borderless modern text!)
+		for _, sg in ipairs(timerSign:GetChildren()) do
+			if sg:IsA("SurfaceGui") then
+				if isEnabled ~= nil then
+					sg.Enabled = isEnabled
+				end
+				local lbl = sg:FindFirstChild("ShieldStatusLabel", true)
+				if lbl and lbl:IsA("TextLabel") then
+					lbl.Text = text
+				end
+			end
+		end
+	end
+end
+
 local function activateBaseShield(base, durationSec)
 	local now = os.clock()
 	base:SetAttribute("ShieldActive", true)
 	base:SetAttribute("ShieldEndsAt", now + durationSec)
-	base.ShieldGate:SetAttribute("Active", true)
-	base.ShieldGate.Transparency = 0.45
+	local gate = base:FindFirstChild("ShieldGate")
+	if gate then
+		gate:SetAttribute("Active", true)
+		gate.Transparency = 0.68
+		local closedY = gate:GetAttribute("ClosedY")
+		if closedY then
+			gate.Position = Vector3.new(gate.Position.X, closedY, gate.Position.Z)
+		end
+	end
+	local timeStr = formatShieldTime(durationSec)
+	if base:FindFirstChild("ShieldButton") and base.ShieldButton:FindFirstChild("ShieldBillboard") then
+		base.ShieldButton.ShieldBillboard.Label.Text = "Bảo vệ: " .. timeStr
+	end
+	updateShieldGateBanner(base, "BẢO VỆ: " .. timeStr, true)
 end
 
 local function setupPlayer(player)
@@ -78,17 +128,11 @@ local function setupPlayer(player)
 		end)
 	end
 
-	-- 120s New-Player Base Shield (1 time per account)
-	if base and not data.NewPlayerShieldGranted then
-		data.NewPlayerShieldGranted = true
-		activateBaseShield(base, 120)
-		DataManager.Save(player)
-		task.delay(4.2, function()
-			if player.Parent then
-				gameEvent:FireClient(player, "Toast", "🛡️ Căn cứ của bạn được bảo vệ 120 giây đầu cho người chơi mới!", {85, 220, 255})
-			end
-		end)
+	-- Shield starts OFF on join; player manually activates via ShieldButton [E]
+	if base and base:FindFirstChild("ShieldButton") and base.ShieldButton:FindFirstChild("ShieldBillboard") then
+		base.ShieldButton.ShieldBillboard.Label.Text = "Bật Khiên (E)"
 	end
+	updateShieldGateBanner(base, "", false)
 
 	local function onChar(char)
 		task.defer(function()
@@ -138,9 +182,9 @@ for i = 1, 6 do
 
 			local data = DataManager.Get(player)
 			local bonus = RebirthConfig.GetBonuses(data and data.Rebirths or 0)
-			local dur = 35 + (bonus.ExtraShieldSec or 0)
+			local dur = 60 + (bonus.ExtraShieldSec or 0)
 			activateBaseShield(base, dur)
-			gameEvent:FireClient(player, "Toast", "🛡️ Đã kích hoạt Hàng Rào Bảo Vệ (" .. dur .. "s)!", {80, 235, 255})
+			gameEvent:FireClient(player, "Toast", "🛡️ Đã bật Khiên Bảo Vệ (" .. formatShieldTime(dur) .. ")!", {80, 235, 255})
 		end)
 
 		for _, tank in ipairs(base.Tanks:GetChildren()) do
@@ -280,11 +324,26 @@ RunService.Heartbeat:Connect(function(dt)
 				if rem <= 0 then
 					base:SetAttribute("ShieldActive", false)
 					base.ShieldGate:SetAttribute("Active", false)
-					base.ShieldGate.Transparency = 0.92
-					base.ShieldButton.ShieldBillboard.Label.Text = "KHIÊN: ĐANG MỞ (E)"
+					base.ShieldGate.Transparency = 1
+					local openY = base.ShieldGate:GetAttribute("OpenY")
+					if openY then
+						base.ShieldGate.Position = Vector3.new(base.ShieldGate.Position.X, openY, base.ShieldGate.Position.Z)
+					end
 					shieldCooldowns[i] = now + 15
+					base.ShieldButton.ShieldBillboard.Label.Text = "Hồi khiên: 15s"
+					updateShieldGateBanner(base, "", false)
 				else
-					base.ShieldButton.ShieldBillboard.Label.Text = "KHIÊN: " .. rem .. "s"
+					local timeStr = formatShieldTime(rem)
+					base.ShieldButton.ShieldBillboard.Label.Text = "Bảo vệ: " .. timeStr
+					updateShieldGateBanner(base, "BẢO VỆ: " .. timeStr, true)
+				end
+			elseif base and shieldCooldowns[i] then
+				local cdRem = math.ceil(shieldCooldowns[i] - now)
+				if cdRem <= 0 then
+					shieldCooldowns[i] = nil
+					base.ShieldButton.ShieldBillboard.Label.Text = "Bật Khiên (E)"
+				else
+					base.ShieldButton.ShieldBillboard.Label.Text = "Hồi khiên: " .. cdRem .. "s"
 				end
 			end
 		end

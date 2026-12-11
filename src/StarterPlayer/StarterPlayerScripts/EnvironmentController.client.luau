@@ -8,29 +8,48 @@ local Workspace = game:GetService("Workspace")
 local GraphicsSettings = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("GraphicsSettings"))
 local camera = Workspace.CurrentCamera
 
--- Day/Night Cycle & Lighthouse configuration
-local CYCLE_DURATION_SEC = 140 -- Full 24h cycle in 140 seconds
+-- Day/Night Cycle & Lighthouse configuration (10 minutes per full 24h cycle)
+local CYCLE_DURATION_SEC = 600 -- Full 24h cycle in 600 seconds (~6 min day, ~1 min twilight, ~3 min night)
 local START_CLOCK_TIME = 10.6
 local atmos = Lighting:FindFirstChild("OceanAtmosphere")
+local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds")
 
-local DAY_AMBIENT = Color3.fromRGB(112, 136, 160)
-local NIGHT_AMBIENT = Color3.fromRGB(46, 62, 92)
-local DAY_OUTDOOR = Color3.fromRGB(146, 172, 198)
-local NIGHT_OUTDOOR = Color3.fromRGB(62, 84, 122)
-local DAY_ATMOS = Color3.fromRGB(186, 224, 246)
-local SUNSET_ATMOS = Color3.fromRGB(238, 172, 140)
-local NIGHT_ATMOS = Color3.fromRGB(32, 52, 90)
-local DAY_DECAY = Color3.fromRGB(118, 168, 212)
-local SUNSET_DECAY = Color3.fromRGB(178, 102, 122)
-local NIGHT_DECAY = Color3.fromRGB(18, 28, 56)
+local DAY_AMBIENT = Color3.fromRGB(118, 140, 162)
+local TWILIGHT_AMBIENT = Color3.fromRGB(128, 102, 114)
+local NIGHT_AMBIENT = Color3.fromRGB(48, 64, 96)
+
+local DAY_OUTDOOR = Color3.fromRGB(150, 174, 198)
+local TWILIGHT_OUTDOOR = Color3.fromRGB(178, 134, 122)
+local NIGHT_OUTDOOR = Color3.fromRGB(66, 88, 128)
+
+local DAY_SHIFT_TOP = Color3.fromRGB(252, 244, 224)
+local TWILIGHT_SHIFT_TOP = Color3.fromRGB(255, 194, 142)
+local NIGHT_SHIFT_TOP = Color3.fromRGB(108, 136, 188)
+
+local DAY_SHIFT_BOT = Color3.fromRGB(88, 128, 166)
+local NIGHT_SHIFT_BOT = Color3.fromRGB(34, 52, 82)
+
+local DAY_ATMOS = Color3.fromRGB(184, 222, 244)
+local SUNSET_ATMOS = Color3.fromRGB(246, 178, 138)
+local NIGHT_ATMOS = Color3.fromRGB(34, 54, 94)
+
+local DAY_DECAY = Color3.fromRGB(116, 166, 210)
+local SUNSET_DECAY = Color3.fromRGB(192, 108, 118)
+local NIGHT_DECAY = Color3.fromRGB(18, 30, 60)
+
+local DAY_CLOUD = Color3.fromRGB(244, 245, 246)
+local SUNSET_CLOUD = Color3.fromRGB(252, 204, 168)
+local NIGHT_CLOUD = Color3.fromRGB(106, 130, 170)
+
 local bloomEffect = Lighting:FindFirstChild("Bloom")
 local ccEffect = Lighting:FindFirstChild("ColorCorrection")
+local sunRaysEffect = Lighting:FindFirstChild("SunRays")
 
 local function updateDayNightAndLights(totalTime)
 	local clock = (START_CLOCK_TIME + (totalTime / CYCLE_DURATION_SEC) * 24) % 24
 	Lighting.ClockTime = clock
 
-	-- Compute smooth nightFactor (0 = bright day, 1 = night) & twilightFactor
+	-- Compute smooth nightFactor (0 = bright day, 1 = night) & twilightFactor (peaks at sunrise/sunset)
 	local nightFactor = 0
 	if clock >= 17.5 and clock < 19.5 then
 		nightFactor = (clock - 17.5) / 2.0
@@ -42,29 +61,46 @@ local function updateDayNightAndLights(totalTime)
 	nightFactor = math.clamp(nightFactor, 0, 1)
 
 	local twilight = math.sin(nightFactor * math.pi)
-	Lighting.Brightness = 2.45 * (1 - nightFactor) + 0.52 * nightFactor
-	Lighting.Ambient = DAY_AMBIENT:Lerp(NIGHT_AMBIENT, nightFactor)
-	Lighting.OutdoorAmbient = DAY_OUTDOOR:Lerp(NIGHT_OUTDOOR, nightFactor)
+	Lighting.Brightness = 2.48 * (1 - nightFactor) + 0.54 * nightFactor
+	Lighting.Ambient = DAY_AMBIENT:Lerp(NIGHT_AMBIENT, nightFactor):Lerp(TWILIGHT_AMBIENT, twilight * 0.45)
+	Lighting.OutdoorAmbient = DAY_OUTDOOR:Lerp(NIGHT_OUTDOOR, nightFactor):Lerp(TWILIGHT_OUTDOOR, twilight * 0.45)
+	Lighting.ColorShift_Top = DAY_SHIFT_TOP:Lerp(NIGHT_SHIFT_TOP, nightFactor):Lerp(TWILIGHT_SHIFT_TOP, twilight * 0.65)
+	Lighting.ColorShift_Bottom = DAY_SHIFT_BOT:Lerp(NIGHT_SHIFT_BOT, nightFactor)
+
 	if bloomEffect and bloomEffect:IsA("BloomEffect") then
-		bloomEffect.Intensity = 0.16 * (1 - nightFactor) + 0.13 * nightFactor
+		bloomEffect.Intensity = 0.14 * (1 - nightFactor) + 0.12 * nightFactor + 0.04 * twilight
 	end
 	if ccEffect and ccEffect:IsA("ColorCorrectionEffect") then
-		ccEffect.Brightness = 0.03 * (1 - nightFactor) + 0.01 * nightFactor
+		ccEffect.Brightness = 0.025 * (1 - nightFactor) + 0.012 * nightFactor
+		ccEffect.Saturation = 0.10 * (1 - nightFactor) + 0.06 * nightFactor + 0.05 * twilight
 	end
-	Workspace.Terrain.WaterReflectance = 0.78 * (1 - nightFactor) + 0.64 * nightFactor
+	if sunRaysEffect and sunRaysEffect:IsA("SunRaysEffect") then
+		sunRaysEffect.Intensity = 0.055 * (1 - nightFactor) + 0.095 * twilight
+	end
+
+	Workspace.Terrain.WaterReflectance = 0.72 * (1 - nightFactor) + 0.66 * nightFactor + 0.12 * twilight
 
 	if atmos and atmos:IsA("Atmosphere") then
 		local baseCol = DAY_ATMOS:Lerp(NIGHT_ATMOS, nightFactor)
-		atmos.Color = baseCol:Lerp(SUNSET_ATMOS, twilight * 0.65)
+		atmos.Color = baseCol:Lerp(SUNSET_ATMOS, twilight * 0.72)
 		local baseDec = DAY_DECAY:Lerp(NIGHT_DECAY, nightFactor)
-		atmos.Decay = baseDec:Lerp(SUNSET_DECAY, twilight * 0.65)
+		atmos.Decay = baseDec:Lerp(SUNSET_DECAY, twilight * 0.72)
+		atmos.Glare = 0.16 * (1 - nightFactor) + 0.06 * nightFactor + 0.40 * twilight
+		atmos.Haze = 1.45 * (1 - nightFactor) + 1.35 * nightFactor + 0.65 * twilight
+	end
+
+	if clouds then
+		local baseCloud = DAY_CLOUD:Lerp(NIGHT_CLOUD, nightFactor)
+		clouds.Color = baseCloud:Lerp(SUNSET_CLOUD, twilight * 0.70)
+		clouds.Cover = 0.46 * (1 - nightFactor) + 0.38 * nightFactor + 0.08 * twilight
+		clouds.Density = 0.54 * (1 - nightFactor) + 0.44 * nightFactor + 0.08 * twilight
 	end
 
 	-- Drive all night-reactive lamps and lighthouse spotlight
 	for _, light in ipairs(CollectionService:GetTagged("NightLampLight")) do
 		if light:IsA("PointLight") or light:IsA("SpotLight") then
-			local dB = light:GetAttribute("DayBrightness") or 0.25
-			local nB = light:GetAttribute("NightBrightness") or 2.0
+			local dB = light:GetAttribute("DayBrightness") or 0.20
+			local nB = light:GetAttribute("NightBrightness") or 1.65
 			light.Brightness = dB + (nB - dB) * nightFactor
 		end
 	end
@@ -73,37 +109,73 @@ local function updateDayNightAndLights(totalTime)
 	for _, pivot in ipairs(CollectionService:GetTagged("LighthousePivot")) do
 		if pivot:IsA("BasePart") then
 			pivot.CFrame = CFrame.new(pivot.Position) * CFrame.Angles(0, rotY, 0)
+		elseif pivot:IsA("Model") and pivot.PrimaryPart then
+			local basePos = pivot:GetAttribute("BasePos") or pivot.PrimaryPart.Position
+			pivot:PivotTo(CFrame.new(basePos) * CFrame.Angles(0, rotY, 0))
 		end
 	end
 	for _, beam in ipairs(CollectionService:GetTagged("NightBeamObj")) do
 		if beam:IsA("Beam") then
 			beam.Enabled = (nightFactor > 0.12)
-			local alphaStart = 1 - (0.55 * nightFactor)
-			local alphaMid = 1 - (0.22 * nightFactor)
+			local alphaStart = 1 - (0.58 * nightFactor)
+			local alphaMid = 1 - (0.24 * nightFactor)
 			beam.Transparency = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, alphaStart),
-				NumberSequenceKeypoint.new(0.45, alphaMid),
+				NumberSequenceKeypoint.new(0.42, alphaMid),
 				NumberSequenceKeypoint.new(1, 1.0),
 			})
 		end
 	end
 end
 
--- Smooth ShieldGate open/close animation
+-- Smooth ShieldGate open/close animation + holographic visual barrier sync
 local world = Workspace:WaitForChild("StealAFishWorld")
 local bases = world:WaitForChild("Bases")
+local function applyShieldVisual(base, gate, immediate)
+	local active = (gate:GetAttribute("Active") == true)
+	local targetY = active and gate:GetAttribute("ClosedY") or gate:GetAttribute("OpenY")
+	local targetTr = active and 0.68 or 1.0
+
+	-- Sync button indicator glow color (cyan/emerald when active, calm blue when ready)
+	local btn = base:FindFirstChild("ShieldButton")
+	if btn then
+		local ind = btn:FindFirstChild("Indicator")
+		if ind and ind:IsA("BasePart") then
+			ind.Color = active and Color3.fromRGB(64, 242, 206) or Color3.fromRGB(72, 168, 232)
+		end
+	end
+
+	-- Toggle holographic energy bars & surface banners inside ShieldGate
+	for _, d in ipairs(gate:GetDescendants()) do
+		if d:IsA("SurfaceGui") then
+			d.Enabled = active
+		elseif d:IsA("Beam") or d:IsA("ParticleEmitter") then
+			d.Enabled = active
+		elseif d:IsA("PointLight") then
+			d.Enabled = active
+		end
+	end
+
+	if targetY then
+		if immediate then
+			gate.Position = Vector3.new(gate.Position.X, targetY, gate.Position.Z)
+			gate.Transparency = targetTr
+		else
+			local tw = TweenService:Create(gate, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = Vector3.new(gate.Position.X, targetY, gate.Position.Z),
+				Transparency = targetTr,
+			})
+			tw:Play()
+		end
+	end
+end
+
 for _, base in ipairs(bases:GetChildren()) do
 	local gate = base:FindFirstChild("ShieldGate")
 	if gate and gate:IsA("BasePart") then
+		applyShieldVisual(base, gate, true)
 		gate:GetAttributeChangedSignal("Active"):Connect(function()
-			local active = (gate:GetAttribute("Active") == true)
-			local targetY = active and gate:GetAttribute("ClosedY") or gate:GetAttribute("OpenY")
-			if targetY then
-				local tw = TweenService:Create(gate, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-					Position = Vector3.new(gate.Position.X, targetY, gate.Position.Z),
-				})
-				tw:Play()
-			end
+			applyShieldVisual(base, gate, false)
 		end)
 	end
 end
@@ -145,18 +217,23 @@ RunService.RenderStepped:Connect(function(dt)
 		if img:IsA("ImageLabel") then
 			local spd = img:GetAttribute("SwirlSpeed") or 30
 			img.Rotation = (elapsed * spd) % 360
+			local pulseAmp = img:GetAttribute("PulseAmp")
+			if pulseAmp and pulseAmp > 0 then
+				local baseTr = img:GetAttribute("BaseTransparency") or 0.55
+				img.ImageTransparency = math.clamp(baseTr + math.sin(elapsed * 2.1 + spd * 0.1) * pulseAmp, 0.25, 0.85)
+			end
 		end
 	end
 
-	-- Gentle ocean wave bobbing on moored harbor boats
+	-- Gentle organic ocean wave bobbing on moored harbor boats
 	for _, boat in ipairs(CollectionService:GetTagged("AnimBoat")) do
 		if boat:IsA("Model") and boat.PrimaryPart then
 			local baseCF = boat:GetAttribute("BaseCF")
 			if typeof(baseCF) == "CFrame" then
-				local phase = baseCF.Position.X * 0.08
-				local bobY = math.sin(elapsed * 1.4 + phase) * 0.22
-				local roll = math.sin(elapsed * 1.1 + phase) * math.rad(2.2)
-				local pitch = math.cos(elapsed * 0.9 + phase) * math.rad(1.4)
+				local phase = baseCF.Position.X * 0.09
+				local bobY = math.sin(elapsed * 1.25 + phase) * 0.16 + math.sin(elapsed * 0.72 + phase * 1.4) * 0.05
+				local roll = math.sin(elapsed * 0.95 + phase) * math.rad(1.8)
+				local pitch = math.cos(elapsed * 0.82 + phase) * math.rad(1.1)
 				boat:PivotTo(baseCF * CFrame.new(0, bobY, 0) * CFrame.Angles(pitch, 0, roll))
 			end
 		end
