@@ -90,8 +90,10 @@ function FishStreamManager.SpawnOne()
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Mua Cá ($" .. species.Price .. ")"
 	prompt.ObjectText = mutPrefix .. species.Name
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.RequiresLineOfSight = false
 	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = 11
+	prompt.MaxActivationDistance = math.max(14, 10 + (species.Scale or 1) * 2.5)
 	prompt.Parent = root
 
 	local rec = {
@@ -126,7 +128,7 @@ function FishStreamManager.SpawnOne()
 		end
 		local cost = rec.CurrentPrice
 		if data.Cash < cost then
-			gameEvent:FireClient(player, "Toast", "Không đủ tiền! Cần $" .. cost, {220, 85, 85})
+			gameEvent:FireClient(player, "OpenRobuxCoins", cost - data.Cash, species.Name)
 			return
 		end
 
