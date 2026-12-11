@@ -42,7 +42,8 @@ function FishStreamManager.SpawnOne()
 	local rarityInfo = RarityConfig.Tiers[species.Rarity]
 
 	local xPos = math.random(-7, 7)
-	local yPos = -0.25
+	local s = species.Scale or 1
+	local yPos = 0.85 + math.min(2.6, s * 0.36) -- Float clearly above water surface, bigger rare fish sit higher
 	local zPos = -81
 	local model = FishModelBuilder.Build(species, mut.Name, trait.Name, Vector3.new(xPos, yPos, zPos), 1.2)
 	model.Name = "StreamFish_" .. species.Id
@@ -54,20 +55,37 @@ function FishStreamManager.SpawnOne()
 	local mutPrefix = (mut.Name ~= "Normal") and ("[" .. mut.Name .. "] ") or ""
 
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.fromOffset(165, 38)
-	bb.StudsOffset = Vector3.new(0, 3.0, 0)
-	bb.MaxDistance = 52
+	bb.Size = UDim2.fromOffset(180, 44)
+	bb.StudsOffset = Vector3.new(0, 2.2 + math.min(4.5, s * 0.65), 0)
+	bb.MaxDistance = 68
 	bb.Parent = root
 	local lbl = Instance.new("TextLabel")
 	lbl.Size = UDim2.fromScale(1, 1)
-	lbl.BackgroundColor3 = Color3.fromRGB(12, 20, 34)
-	lbl.BackgroundTransparency = 0.15
+	lbl.BackgroundColor3 = Color3.fromRGB(14, 22, 36)
+	lbl.BackgroundTransparency = 0.14
 	lbl.TextColor3 = rarityInfo.Color
-	lbl.Font = Enum.Font.FredokaOne
+	lbl.Font = Enum.Font.GothamBold
 	lbl.TextScaled = true
+	lbl.TextWrapped = true
 	lbl.Text = string.format("%s%s [%s]\nGiá: $%d • +%d$/s", mutPrefix, species.Name, species.Rarity, species.Price, estIncome)
 	lbl.Parent = bb
 	Instance.new("UICorner", lbl).CornerRadius = UDim.new(0, 8)
+	local bbPad = Instance.new("UIPadding")
+	bbPad.PaddingLeft = UDim.new(0, 8)
+	bbPad.PaddingRight = UDim.new(0, 8)
+	bbPad.PaddingTop = UDim.new(0, 4)
+	bbPad.PaddingBottom = UDim.new(0, 4)
+	bbPad.Parent = lbl
+	local bbTC = Instance.new("UITextSizeConstraint")
+	bbTC.MinTextSize = 8
+	bbTC.MaxTextSize = 14
+	bbTC.Parent = lbl
+	local bbStroke = Instance.new("UIStroke")
+	bbStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	bbStroke.Thickness = 1.5
+	bbStroke.Color = rarityInfo.Color
+	bbStroke.Transparency = 0.3
+	bbStroke.Parent = lbl
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Mua Cá ($" .. species.Price .. ")"

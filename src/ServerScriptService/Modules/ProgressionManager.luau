@@ -29,7 +29,7 @@ function ProgressionManager.GiveOwnedTools(player)
 			local handle = Instance.new("Part")
 			handle.Name = "Handle"
 			handle.Size = Vector3.new(0.8, 0.8, 3.2)
-			handle.Color = Color3.fromRGB(0, 225, 255)
+			handle.Color = g.Color or Color3.fromRGB(0, 225, 255)
 			handle.Material = Enum.Material.Neon
 			handle.CanCollide = false
 			handle.Parent = tool
@@ -58,7 +58,10 @@ function ProgressionManager.BuyGear(player, gearId)
 	end
 	data.Cash -= g.Price
 	table.insert(data.OwnedGear, gearId)
-	BaseManager.UpdateBaseFloors(base, require(Modules:WaitForChild("BaseConfig")).GetUnlockedFloorCount(data.Rebirths))
+	local base = BaseManager.PlayerBase[player]
+	if base then
+		BaseManager.UpdateBaseFloors(base, require(Modules:WaitForChild("BaseConfig")).GetUnlockedFloorCount(data.Rebirths))
+	end
 	BaseManager.SyncPlayerTanksToData(player)
 	ProgressionManager.GiveOwnedTools(player)
 	gameEvent:FireClient(player, "Toast", "Đã mua trang bị: " .. g.Name .. "!", {85, 240, 145})
@@ -152,6 +155,67 @@ function ProgressionManager.DoRebirth(player)
 	BaseManager.UpdateBaseFloors(base, require(Modules:WaitForChild("BaseConfig")).GetUnlockedFloorCount(data.Rebirths))
 	BaseManager.SyncPlayerTanksToData(player)
 	gameEvent:FireClient(player, "Toast", "🌟 REBIRTH CẤP " .. data.Rebirths .. " THÀNH CÔNG! " .. nextReq.UnlockNote, {255, 220, 70})
+end
+
+function ProgressionManager.FusePair(player)
+	local base = BaseManager.PlayerBase[player]
+	local data = DataManager.Get(player)
+	if not base or not data then return end
+
+	-- Find 2 fish of the lowest rarity below OG to fuse into next tier
+	local byTier = {}
+	for _, tank in ipairs(base.Tanks:GetChildren()) do
+		local st = BaseManager.TankState[tank]
+		if st and st.FishData then
+			local sp = FishConfig.ById[st.FishData.SpeciesId]
+			if sp then
+				local rIdx = RarityConfig.Tiers[sp.Rarity].Index
+				if rIdx < #RarityConfig.Order then
+					byTier[rIdx] = byTier[rIdx] or {}
+					table.insert(byTier[rIdx], tank)
+				end
+			end
+		end
+	end
+
+	local chosenIdx = nil
+	for idx = 1, #RarityConfig.Order - 1 do
+		if byTier[idx] and #byTier[idx] >= 2 then
+			chosenIdx = idx
+			break
+		end
+	end
+
+	if not chosenIdx then
+		gameEvent:FireClient(player, "Toast", "Cần ít nhất 2 con cá cùng độ hiếm (dưới OG) trong bể để ghép!", {255, 165, 65})
+		return
+	end
+
+	local t1, t2 = byTier[chosenIdx][1], byTier[chosenIdx][2]
+	for _, t in ipairs({ t1, t2 }) do
+		local st = BaseManager.TankState[t]
+		if st and st.Visual then
+			BaseManager.PlacedVisuals[st.Visual] = nil
+			st.Visual:Destroy()
+		end
+		BaseManager.TankState[t] = nil
+		BaseManager.UpdateTankVisual(t)
+	end
+
+	local nextRarity = RarityConfig.Order[chosenIdx + 1]
+	local pool = FishConfig.ByRarity[nextRarity] or FishConfig.ByRarity["Common"]
+	local newSp = pool[math.random(1, #pool)]
+	local mut = require(Modules:WaitForChild("MutationConfig")).Roll()
+	local trait = require(Modules:WaitForChild("TraitConfig")).Roll()
+
+	BaseManager.AddFishToBase(player, {
+		SpeciesId = newSp.Id,
+		Mutation = mut.Name,
+		Trait = trait.Name,
+		StoredCash = 0,
+	})
+	BaseManager.SyncPlayerTanksToData(player)
+	gameEvent:FireClient(player, "Toast", "🔮 FUSE THÀNH CÔNG! Nhận được " .. newSp.Name .. " [" .. nextRarity .. "]!", {185, 115, 255})
 end
 
 return ProgressionManager

@@ -74,18 +74,23 @@ function BaseManager.UpdateBaseFloors(base, unlockedFloors)
 		local unlocked = (slot <= maxSlots)
 		tank.Transparency = unlocked and 0 or 1
 		tank.CanCollide = unlocked
+		tank.CanQuery = unlocked
 		tank.TankPrompt.Enabled = unlocked
 		tank.CollectPad.CollectPrompt.Enabled = unlocked
 		tank.TankBillboard.Enabled = unlocked
 		tank.CollectPad.CanTouch = unlocked
 		for _, child in ipairs(tank:GetChildren()) do
 			if child:IsA("BasePart") then
+				child.CanQuery = unlocked
 				if child.Name == "TankGlass" then
 					child.Transparency = unlocked and 0.68 or 1
 				elseif child.Name == "CollectPad" then
 					child.Transparency = unlocked and 0 or 1
 					local g = child:FindFirstChild("Glow")
-					if g then g.Transparency = unlocked and 0.2 or 1 end
+					if g then
+						g.Transparency = unlocked and 0.2 or 1
+						g.CanQuery = unlocked
+					end
 				else
 					child.Transparency = unlocked and 0 or 1
 				end
@@ -131,8 +136,8 @@ function BaseManager.UpdateTankVisual(tankPart)
 
 	if not state.Visual or not state.Visual.Parent then
 		local fPos = tankPart.Position + Vector3.new(0, 2.7, 0)
-		local rIdx = rarityInfo.Index or 1
-		local tankScale = (rIdx >= 7) and 0.36 or ((rIdx >= 5) and 0.50 or 0.65)
+		local spScale = species.Scale or 1
+		local tankScale = math.min(0.85, 1.35 / math.max(0.85, spScale ^ 0.72))
 		local vis = FishModelBuilder.Build(species, fd.Mutation, fd.Trait, fPos, tankScale)
 		vis.Name = "TankFishVisual"
 		vis:SetAttribute("FishState", "Idle")
@@ -297,6 +302,12 @@ function BaseManager.TeleportToBase(player)
 	local base = BaseManager.PlayerBase[player]
 	if base and player.Character then
 		player.Character:PivotTo(CFrame.new(base.ReceiveZone.Position + Vector3.new(0, 4, 0)))
+	end
+end
+
+for _, base in ipairs(basesFolder:GetChildren()) do
+	if (base:GetAttribute("OwnerUserId") or 0) == 0 then
+		BaseManager.UpdateBaseFloors(base, 1)
 	end
 end
 

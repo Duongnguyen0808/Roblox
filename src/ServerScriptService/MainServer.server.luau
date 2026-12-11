@@ -46,7 +46,9 @@ local function updateShieldGateBanner(base, text, isEnabled)
 	local pol = bsd and bsd:FindFirstChild("BaseStylePolish")
 	local timerSign = pol and pol:FindFirstChild("BaseShieldTimerSign")
 	if timerSign then
-		timerSign.Transparency = 1 -- Always invisible canvas (borderless modern text!)
+		if isEnabled ~= nil then
+			timerSign.Transparency = 1
+		end
 		for _, sg in ipairs(timerSign:GetChildren()) do
 			if sg:IsA("SurfaceGui") then
 				if isEnabled ~= nil then
@@ -238,6 +240,13 @@ for i = 1, 6 do
 			end)
 		end
 	end
+end
+
+local fuseMachine = world:FindFirstChild("FuseMachine")
+if fuseMachine and fuseMachine:FindFirstChild("FuseCore") and fuseMachine.FuseCore:FindFirstChild("FusePrompt") then
+	fuseMachine.FuseCore.FusePrompt.Triggered:Connect(function(player)
+		ProgressionManager.FusePair(player)
+	end)
 end
 
 actionRemote.OnServerEvent:Connect(function(player, action, arg)
