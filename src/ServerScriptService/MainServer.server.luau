@@ -329,6 +329,22 @@ actionRemote.OnServerEvent:Connect(function(player, action, arg)
 		ProgressionManager.UseGear(player, arg)
 	elseif action == "DoRebirth" then
 		ProgressionManager.DoRebirth(player)
+	elseif action == "RedeemCode" and type(arg) == "string" then
+		local data = DataManager.Get(player)
+		if not data then return end
+		data.RedeemedCodes = data.RedeemedCodes or {}
+		local code = string.upper(arg)
+		local rewards = { STEALAFISH = 500, OCEAN2026 = 1000, NEWFISH = 300 }
+		if data.RedeemedCodes[code] then
+			gameEvent:FireClient(player, "Toast", "Bạn đã nhập mã " .. code .. " rồi!", {255, 175, 65})
+		elseif rewards[code] then
+			data.RedeemedCodes[code] = true
+			data.Cash += rewards[code]
+			BaseManager.SyncPlayerTanksToData(player)
+			gameEvent:FireClient(player, "Toast", "🎟 Nhập code " .. code .. " thành công! +$" .. rewards[code], {85, 245, 145})
+		else
+			gameEvent:FireClient(player, "Toast", "Mã code không hợp lệ! (Thử: STEALAFISH, OCEAN2026)", {220, 85, 85})
+		end
 	end
 end)
 

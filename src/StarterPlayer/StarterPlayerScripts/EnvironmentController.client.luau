@@ -8,8 +8,8 @@ local Workspace = game:GetService("Workspace")
 local GraphicsSettings = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("GraphicsSettings"))
 local camera = Workspace.CurrentCamera
 
--- Day/Night Cycle & Lighthouse configuration (10 minutes per full 24h cycle)
-local CYCLE_DURATION_SEC = 600 -- Full 24h cycle in 600 seconds (~6 min day, ~1 min twilight, ~3 min night)
+-- Day/Night Cycle & Lighthouse configuration (preserved timing & speed)
+local CYCLE_DURATION_SEC = 600 -- Full 24h cycle in 140 seconds
 local START_CLOCK_TIME = 10.6
 local atmos = Lighting:FindFirstChild("OceanAtmosphere")
 local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds")

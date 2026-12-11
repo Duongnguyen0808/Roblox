@@ -953,6 +953,103 @@ local function openModal(kind)
 				end
 			end)
 		end
+	elseif kind == "Equip" then
+		mTitle.Text = "🎒 TRANG BỊ CỦA BẠN"
+		local owned = data and data.OwnedGear or {}
+		for _, gId in ipairs(owned) do
+			local g = GearConfig.ById[gId]
+			if g then
+				local row = Instance.new("Frame")
+				row.Size = UDim2.new(1, -8, 0, 56)
+				row.BackgroundColor3 = Color3.fromRGB(22, 38, 62)
+				row.Parent = scroll
+				Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
+				local lbl = Instance.new("TextLabel")
+				lbl.Position = UDim2.fromOffset(12, 4)
+				lbl.Size = UDim2.new(1, -24, 1, -8)
+				lbl.BackgroundTransparency = 1
+				lbl.TextColor3 = Color3.fromRGB(165, 225, 255)
+				lbl.Font = Enum.Font.GothamBold
+				lbl.TextSize = 14
+				lbl.TextXAlignment = Enum.TextXAlignment.Left
+				lbl.Text = "✓ " .. g.Name .. " — " .. g.Description
+				lbl.Parent = row
+			end
+		end
+	elseif kind == "Quests" then
+		mTitle.Text = "📜 NHIỆM VỤ ĐẠI DƯƠNG"
+		local idxCount = 0
+		if data and data.FishIndex then
+			for _ in pairs(data.FishIndex) do idxCount += 1 end
+		end
+		local quests = {
+			{ Title = "Sưu tầm 5 loài cá khác nhau", Cur = idxCount, Goal = 5 },
+			{ Title = "Đạt +$100/s thu nhập thụ động", Cur = (player:FindFirstChild("leaderstats") and player.leaderstats.Income.Value or 0), Goal = 100 },
+			{ Title = "Thực hiện Rebirth lần đầu", Cur = data and data.Rebirths or 0, Goal = 1 },
+		}
+		for _, q in ipairs(quests) do
+			local row = Instance.new("Frame")
+			row.Size = UDim2.new(1, -8, 0, 58)
+			row.BackgroundColor3 = Color3.fromRGB(22, 38, 62)
+			row.Parent = scroll
+			Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
+			local lbl = Instance.new("TextLabel")
+			lbl.Position = UDim2.fromOffset(12, 4)
+			lbl.Size = UDim2.new(1, -24, 1, -8)
+			lbl.BackgroundTransparency = 1
+			local done = q.Cur >= q.Goal
+			lbl.TextColor3 = done and Color3.fromRGB(105, 255, 155) or Color3.fromRGB(235, 245, 255)
+			lbl.Font = Enum.Font.GothamBold
+			lbl.TextSize = 14
+			lbl.TextXAlignment = Enum.TextXAlignment.Left
+			lbl.Text = string.format("%s %s (%d/%d)", done and "✓" or "•", q.Title, math.min(q.Cur, q.Goal), q.Goal)
+			lbl.Parent = row
+		end
+	elseif kind == "Codes" then
+		mTitle.Text = "🎟 NHẬP CODE QUÀ TẶNG"
+		local box = Instance.new("TextBox")
+		box.Size = UDim2.new(1, -8, 0, 48)
+		box.BackgroundColor3 = Color3.fromRGB(16, 28, 48)
+		box.TextColor3 = Color3.fromRGB(255, 255, 255)
+		box.PlaceholderText = "Nhập mã code (VD: STEALAFISH, OCEAN2026)..."
+		box.Font = Enum.Font.GothamBold
+		box.TextSize = 15
+		box.Text = ""
+		box.Parent = scroll
+		Instance.new("UICorner", box).CornerRadius = UDim.new(0, 6)
+
+		local subBtn = Instance.new("TextButton")
+		subBtn.Size = UDim2.new(1, -8, 0, 46)
+		subBtn.BackgroundColor3 = Color3.fromRGB(45, 200, 110)
+		subBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		subBtn.Font = Enum.Font.GothamBlack
+		subBtn.TextSize = 16
+		subBtn.Text = "NHẬN QUÀ NGAY"
+		subBtn.Parent = scroll
+		Instance.new("UICorner", subBtn).CornerRadius = UDim.new(0, 6)
+		subBtn.MouseButton1Click:Connect(function()
+			if box.Text ~= "" then
+				actionRemote:FireServer("RedeemCode", box.Text)
+			end
+		end)
+	elseif kind == "Settings" then
+		mTitle.Text = "⚙ CÀI ĐẶT ĐỒ HỌA"
+		for _, lvl in ipairs({ "High", "Medium", "Low" }) do
+			local btn = Instance.new("TextButton")
+			btn.Size = UDim2.new(1, -8, 0, 52)
+			btn.BackgroundColor3 = (GraphicsSettings.CurrentLevel == lvl) and Color3.fromRGB(45, 135, 215) or Color3.fromRGB(22, 38, 62)
+			btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+			btn.Font = Enum.Font.GothamBold
+			btn.TextSize = 15
+			btn.Text = "Chất lượng đồ họa: " .. lvl
+			btn.Parent = scroll
+			Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+			btn.MouseButton1Click:Connect(function()
+				GraphicsSettings.Apply(lvl)
+				showToast("Đã chuyển chất lượng đồ họa: " .. lvl, {95, 210, 255})
+				openModal("Settings")
+			end)
+		end
 	elseif kind == "Leaderboard" then
 		mTitle.Text = "BẢNG XẾP HẠNG SERVER"
 		for rank, entry in ipairs(lb) do
@@ -1095,16 +1192,10 @@ menuBar.ShopBtn.MouseButton1Click:Connect(function() openModal("Shop") end)
 menuBar.RebirthBtn.MouseButton1Click:Connect(function() openModal("Rebirth") end)
 menuBar.IndexBtn.MouseButton1Click:Connect(function() openModal("Index") end)
 menuBar.LbBtn.MouseButton1Click:Connect(function() openModal("Leaderboard") end)
-
-local gfxOrder = { "High", "Medium", "Low" }
-local gfxIdx = 1
-menuBar.GfxBtn.MouseButton1Click:Connect(function()
-	gfxIdx = (gfxIdx % #gfxOrder) + 1
-	local lvl = gfxOrder[gfxIdx]
-	GraphicsSettings.Apply(lvl)
-	menuBar.GfxBtn.Text = "Đồ họa: " .. lvl
-	showToast("Đã chuyển chất lượng đồ họa: " .. lvl, {72, 162, 240})
-end)
+menuBar.EquipBtn.MouseButton1Click:Connect(function() openModal("Equip") end)
+menuBar.QuestBtn.MouseButton1Click:Connect(function() openModal("Quests") end)
+menuBar.CodeBtn.MouseButton1Click:Connect(function() openModal("Codes") end)
+menuBar.GfxBtn.MouseButton1Click:Connect(function() openModal("Settings") end)
 
 modal.CloseBtn.MouseButton1Click:Connect(closeModal)
 backdrop.MouseButton1Click:Connect(closeModal)
