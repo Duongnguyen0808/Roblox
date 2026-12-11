@@ -1,0 +1,157 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Modules = ReplicatedStorage:WaitForChild("Modules")
+local GearConfig = require(Modules:WaitForChild("GearConfig"))
+local RebirthConfig = require(Modules:WaitForChild("RebirthConfig"))
+local RarityConfig = require(Modules:WaitForChild("RarityConfig"))
+local FishConfig = require(Modules:WaitForChild("FishConfig"))
+
+local DataManager = require(script.Parent:WaitForChild("DataManager"))
+local BaseManager = require(script.Parent:WaitForChild("BaseManager"))
+local StealManager = require(script.Parent:WaitForChild("StealManager"))
+
+local ProgressionManager = {}
+local gameEvent = ReplicatedStorage:WaitForChild("FishRemotes"):WaitForChild("GameEvent")
+local gearCooldowns = {}
+
+function ProgressionManager.GiveOwnedTools(player)
+	local data = DataManager.Get(player)
+	if not data then return end
+	for _, gearId in ipairs(data.OwnedGear) do
+		local g = GearConfig.ById[gearId]
+		if g and not player.Backpack:FindFirstChild(g.Name) and not (player.Character and player.Character:FindFirstChild(g.Name)) then
+			local tool = Instance.new("Tool")
+			tool.Name = g.Name
+			tool.RequiresHandle = true
+			tool:SetAttribute("GearId", g.Id)
+
+			local handle = Instance.new("Part")
+			handle.Name = "Handle"
+			handle.Size = Vector3.new(0.8, 0.8, 3.2)
+			handle.Color = Color3.fromRGB(0, 225, 255)
+			handle.Material = Enum.Material.Neon
+			handle.CanCollide = false
+			handle.Parent = tool
+
+			tool.Activated:Connect(function()
+				ProgressionManager.UseGear(player, g.Id)
+			end)
+			tool.Parent = player.Backpack
+		end
+	end
+end
+
+function ProgressionManager.BuyGear(player, gearId)
+	local g = GearConfig.ById[gearId]
+	local data = DataManager.Get(player)
+	if not g or not data then return end
+	for _, owned in ipairs(data.OwnedGear) do
+		if owned == gearId then
+			gameEvent:FireClient(player, "Toast", "Bạn đã sở hữu " .. g.Name .. " rồi!", {100, 200, 255})
+			return
+		end
+	end
+	if data.Cash < g.Price then
+		gameEvent:FireClient(player, "Toast", "Không đủ tiền mua " .. g.Name .. " ($" .. g.Price .. ")!", {220, 80, 80})
+		return
+	end
+	data.Cash -= g.Price
+	table.insert(data.OwnedGear, gearId)
+	BaseManager.UpdateBaseFloors(base, require(Modules:WaitForChild("BaseConfig")).GetUnlockedFloorCount(data.Rebirths))
+	BaseManager.SyncPlayerTanksToData(player)
+	ProgressionManager.GiveOwnedTools(player)
+	gameEvent:FireClient(player, "Toast", "Đã mua trang bị: " .. g.Name .. "!", {85, 240, 145})
+end
+
+function ProgressionManager.UseGear(player, gearId)
+	local g = GearConfig.ById[gearId]
+	local data = DataManager.Get(player)
+	if not g or not data then return end
+
+	local owned = false
+	for _, id in ipairs(data.OwnedGear) do
+		if id == gearId then owned = true break end
+	end
+	if not owned then return end
+
+	local now = os.clock()
+	gearCooldowns[player] = gearCooldowns[player] or {}
+	if gearCooldowns[player][gearId] and (now - gearCooldowns[player][gearId]) < g.Cooldown then
+		return
+	end
+	gearCooldowns[player][gearId] = now
+
+	local char = player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+
+	for _, other in ipairs(Players:GetPlayers()) do
+		if other ~= player and other.Character and other.Character:FindFirstChild("HumanoidRootPart") then
+			local oHrp = other.Character.HumanoidRootPart
+			local oHum = other.Character:FindFirstChildOfClass("Humanoid")
+			local dist = (oHrp.Position - hrp.Position).Magnitude
+			if dist <= g.Range and oHum and oHum.Health > 0 then
+				if StealManager.IsCarrying(other) then
+					StealManager.ReturnStolenFish(other, "Bạn bị " .. player.Name .. " đánh trúng bằng " .. g.Name .. "!")
+				end
+				local dir = (oHrp.Position - hrp.Position).Unit
+				oHrp.AssemblyLinearVelocity = Vector3.new(dir.X * g.Knockback, 22, dir.Z * g.Knockback)
+				oHum.PlatformStand = true
+				task.delay(g.StunTime, function()
+					if oHum and oHum.Parent then oHum.PlatformStand = false end
+				end)
+			end
+		end
+	end
+end
+
+function ProgressionManager.DoRebirth(player)
+	local data = DataManager.Get(player)
+	local base = BaseManager.PlayerBase[player]
+	if not data or not base then return end
+
+	local nextReq = RebirthConfig.GetNext(data.Rebirths)
+	if not nextReq then
+		gameEvent:FireClient(player, "Toast", "Bạn đã đạt cấp Rebirth tối đa!", {255, 220, 75})
+		return
+	end
+	if data.Cash < nextReq.CashRequired then
+		gameEvent:FireClient(player, "Toast", "Chưa đủ $" .. nextReq.CashRequired .. " để Rebirth!", {220, 80, 80})
+		return
+	end
+
+	local minIdx = RarityConfig.Tiers[nextReq.MinRarity].Index
+	local hasReqFish = false
+	for _, tank in ipairs(base.Tanks:GetChildren()) do
+		local st = BaseManager.TankState[tank]
+		if st and st.FishData then
+			local sp = FishConfig.ById[st.FishData.SpeciesId]
+			if sp and RarityConfig.Tiers[sp.Rarity].Index >= minIdx then
+				hasReqFish = true
+				break
+			end
+		end
+	end
+	if not hasReqFish then
+		gameEvent:FireClient(player, "Toast", "Cần sở hữu ít nhất 1 sinh vật bậc " .. nextReq.MinRarity .. " trở lên!", {220, 80, 80})
+		return
+	end
+
+	data.Cash = 100
+	data.Rebirths += 1
+	for _, tank in ipairs(base.Tanks:GetChildren()) do
+		local st = BaseManager.TankState[tank]
+		if st and st.Visual then
+			BaseManager.PlacedVisuals[st.Visual] = nil
+			st.Visual:Destroy()
+		end
+		BaseManager.TankState[tank] = nil
+		BaseManager.UpdateTankVisual(tank)
+	end
+	BaseManager.UpdateBaseFloors(base, require(Modules:WaitForChild("BaseConfig")).GetUnlockedFloorCount(data.Rebirths))
+	BaseManager.SyncPlayerTanksToData(player)
+	gameEvent:FireClient(player, "Toast", "🌟 REBIRTH CẤP " .. data.Rebirths .. " THÀNH CÔNG! " .. nextReq.UnlockNote, {255, 220, 70})
+end
+
+return ProgressionManager
