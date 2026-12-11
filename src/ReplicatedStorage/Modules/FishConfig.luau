@@ -45,6 +45,26 @@ FishConfig.Species = {
 	{ Id = "ca_voi_xanh", Name = "Cá Voi Xanh", Rarity = "OG", Price = 5000000, Income = 350000, Scale = 8.4, Color = Color3.fromRGB(45, 135, 235), Accent = Color3.fromRGB(255, 230, 85), Style = "Whale" },
 }
 
+FishConfig.Images = {
+	ca_he = "rbxassetid://87106442317462",
+	clownfish = "rbxassetid://87106442317462",
+	ca_noc = "rbxassetid://79289299726272",
+	pufferfish = "rbxassetid://79289299726272",
+	ca_ngu = "rbxassetid://120315599617747",
+	bluefin_tuna = "rbxassetid://120315599617747",
+	ca_su_tu = "rbxassetid://84873877774427",
+	lionfish = "rbxassetid://84873877774427",
+	ca_duoi = "rbxassetid://93986275569340",
+	manta_ray = "rbxassetid://93986275569340",
+	megalodon = "rbxassetid://73386746395719",
+	ca_map_trang = "rbxassetid://105407733349275",
+	great_white_shark = "rbxassetid://105407733349275",
+	orca = "rbxassetid://97332364232979",
+	ca_voi_xanh = "rbxassetid://75812745827714",
+	blue_whale = "rbxassetid://75812745827714",
+	leviathan = "rbxassetid://73105349113189",
+}
+
 FishConfig.ById = {}
 FishConfig.ByRarity = {}
 for _, f in ipairs(FishConfig.Species) do

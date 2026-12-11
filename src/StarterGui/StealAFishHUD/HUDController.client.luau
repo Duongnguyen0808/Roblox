@@ -252,12 +252,32 @@ end)
 
 local function showFishInViewport(species, rec)
 	if previewModel then previewModel:Destroy() previewModel = nil end
+	for _, ch in ipairs(previewBox:GetChildren()) do
+		if ch.Name == "FishIconPreview" then ch:Destroy() end
+	end
 	local rInfo = RarityConfig.Tiers[species.Rarity] or RarityConfig.Tiers["Common"]
 	local mutName = rec and (rec.BestMutation or "Normal") or "Normal"
-	previewModel = FishModelBuilder.Build(species, mutName, "None", Vector3.zero, 0.72)
-	previewModel.Parent = vp
-	local dist = math.max(3.0, (species.Scale or 1) * 2.2)
-	vpCam.CFrame = CFrame.lookAt(Vector3.new(dist * 0.85, dist * 0.3, -dist * 0.58), Vector3.zero)
+	local imgId = FishConfig.Images and FishConfig.Images[species.Id]
+	if imgId then
+		vp.Visible = false
+		local img = Instance.new("ImageLabel")
+		img.Name = "FishIconPreview"
+		img.Position = vp.Position
+		img.Size = vp.Size
+		img.BackgroundColor3 = Color3.fromRGB(11, 18, 30)
+		img.BackgroundTransparency = 0.15
+		img.ScaleType = Enum.ScaleType.Fit
+		img.Image = imgId
+		img.ImageColor3 = rec and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(14, 18, 28)
+		img.Parent = previewBox
+		Instance.new("UICorner", img).CornerRadius = UDim.new(0, 8)
+	else
+		vp.Visible = true
+		previewModel = FishModelBuilder.Build(species, mutName, "None", Vector3.zero, 0.72)
+		previewModel.Parent = vp
+		local dist = math.max(3.0, (species.Scale or 1) * 2.2)
+		vpCam.CFrame = CFrame.lookAt(Vector3.new(dist * 0.85, dist * 0.3, -dist * 0.58), Vector3.zero)
+	end
 
 	if rec then
 		vp.Ambient = Color3.fromRGB(175, 195, 220)
@@ -381,30 +401,44 @@ local function buildIndexGrid(idxData, filterRarity)
 			badge.Text = string.upper(sp.Rarity)
 			badge.Parent = card
 
-			local cardVp = Instance.new("ViewportFrame")
-			cardVp.Position = UDim2.fromOffset(8, 22)
-			cardVp.Size = UDim2.new(1, -16, 0, 76)
-			cardVp.BackgroundColor3 = Color3.fromRGB(11, 18, 30)
-			cardVp.BackgroundTransparency = 0.15
-			cardVp.Parent = card
-			Instance.new("UICorner", cardVp).CornerRadius = UDim.new(0, 6)
-
-			local cardCam = Instance.new("Camera")
-			cardVp.CurrentCamera = cardCam
-			cardCam.Parent = cardVp
-			local thumbModel = FishModelBuilder.Build(sp, rec and (rec.BestMutation or "Normal") or "Normal", "None", Vector3.zero, 0.65)
-			thumbModel.Parent = cardVp
-			local d = math.max(2.7, (sp.Scale or 1) * 2.05)
-			cardCam.CFrame = CFrame.lookAt(Vector3.new(d * 0.85, d * 0.3, -d * 0.58), Vector3.zero)
-
-			if rec then
-				cardVp.Ambient = Color3.fromRGB(175, 195, 220)
-				cardVp.LightColor = Color3.fromRGB(255, 255, 255)
-				cardVp.ImageColor3 = Color3.fromRGB(255, 255, 255)
+			local imgId = FishConfig.Images and FishConfig.Images[sp.Id]
+			if imgId then
+				local cardImg = Instance.new("ImageLabel")
+				cardImg.Position = UDim2.fromOffset(8, 22)
+				cardImg.Size = UDim2.new(1, -16, 0, 76)
+				cardImg.BackgroundColor3 = Color3.fromRGB(11, 18, 30)
+				cardImg.BackgroundTransparency = 0.15
+				cardImg.ScaleType = Enum.ScaleType.Fit
+				cardImg.Image = imgId
+				cardImg.ImageColor3 = rec and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(14, 18, 28)
+				cardImg.Parent = card
+				Instance.new("UICorner", cardImg).CornerRadius = UDim.new(0, 6)
 			else
-				cardVp.Ambient = Color3.new(0, 0, 0)
-				cardVp.LightColor = Color3.new(0, 0, 0)
-				cardVp.ImageColor3 = Color3.fromRGB(15, 20, 30)
+				local cardVp = Instance.new("ViewportFrame")
+				cardVp.Position = UDim2.fromOffset(8, 22)
+				cardVp.Size = UDim2.new(1, -16, 0, 76)
+				cardVp.BackgroundColor3 = Color3.fromRGB(11, 18, 30)
+				cardVp.BackgroundTransparency = 0.15
+				cardVp.Parent = card
+				Instance.new("UICorner", cardVp).CornerRadius = UDim.new(0, 6)
+
+				local cardCam = Instance.new("Camera")
+				cardVp.CurrentCamera = cardCam
+				cardCam.Parent = cardVp
+				local thumbModel = FishModelBuilder.Build(sp, rec and (rec.BestMutation or "Normal") or "Normal", "None", Vector3.zero, 0.65)
+				thumbModel.Parent = cardVp
+				local d = math.max(2.7, (sp.Scale or 1) * 2.05)
+				cardCam.CFrame = CFrame.lookAt(Vector3.new(d * 0.85, d * 0.3, -d * 0.58), Vector3.zero)
+
+				if rec then
+					cardVp.Ambient = Color3.fromRGB(175, 195, 220)
+					cardVp.LightColor = Color3.fromRGB(255, 255, 255)
+					cardVp.ImageColor3 = Color3.fromRGB(255, 255, 255)
+				else
+					cardVp.Ambient = Color3.new(0, 0, 0)
+					cardVp.LightColor = Color3.new(0, 0, 0)
+					cardVp.ImageColor3 = Color3.fromRGB(15, 20, 30)
+				end
 			end
 
 			local nameLbl = Instance.new("TextLabel")
