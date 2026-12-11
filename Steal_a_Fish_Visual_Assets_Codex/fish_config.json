@@ -1,0 +1,72 @@
+[
+  {
+    "id": "clownfish",
+    "rarity": "Common",
+    "lengthStuds": 2,
+    "image": "fish/clownfish.png",
+    "aura": "separate runtime effect"
+  },
+  {
+    "id": "pufferfish",
+    "rarity": "Rare",
+    "lengthStuds": 3,
+    "image": "fish/pufferfish.png",
+    "aura": "separate runtime effect"
+  },
+  {
+    "id": "bluefin_tuna",
+    "rarity": "Rare",
+    "lengthStuds": 3,
+    "image": "fish/bluefin_tuna.png",
+    "aura": "separate runtime effect"
+  },
+  {
+    "id": "lionfish",
+    "rarity": "Rare",
+    "lengthStuds": 3,
+    "image": "fish/lionfish.png",
+    "aura": "separate runtime effect"
+  },
+  {
+    "id": "manta_ray",
+    "rarity": "Epic",
+    "lengthStuds": 4,
+    "image": "fish/manta_ray.png",
+    "aura": "separate runtime effect"
+  },
+  {
+    "id": "great_white_shark",
+    "rarity": "OG",
+    "lengthStuds": 11,
+    "image": "fish/great_white_shark.png",
+    "aura": "separate runtime effect"
+  },
+  {
+    "id": "orca",
+    "rarity": "OG",
+    "lengthStuds": 12,
+    "image": "fish/orca.png",
+    "aura": "separate runtime effect"
+  },
+  {
+    "id": "blue_whale",
+    "rarity": "OG",
+    "lengthStuds": 16,
+    "image": "fish/blue_whale.png",
+    "aura": "separate runtime effect"
+  },
+  {
+    "id": "megalodon",
+    "rarity": "Secret",
+    "lengthStuds": 10,
+    "image": "fish/megalodon.png",
+    "aura": "separate runtime effect"
+  },
+  {
+    "id": "leviathan",
+    "rarity": "OG",
+    "lengthStuds": 18,
+    "image": "fish/leviathan.png",
+    "aura": "separate runtime effect"
+  }
+]
