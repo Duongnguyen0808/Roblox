@@ -1,0 +1,610 @@
+assert(game.PlaceId==102237113296729 and not game:GetService("RunService"):IsRunning())
+local editor=game:GetService("ScriptEditorService")
+local edits={
+{game.ReplicatedStorage.Modules.Config.RebirthConfig,[====[
+local RebirthConfig = {}
+
+RebirthConfig.Levels = {
+	{ Level = 1,  CashRequired = 2500,     MinRarity = "Rare",      IncomeMultiplier = 1.5,  ExtraShieldSec = 10, UnlockNote = "Mở Lầu 1 (+6 bể = 12), +10s Khiên, x1.5 Thu nhập" },
+	{ Level = 2,  CashRequired = 12000,    MinRarity = "Rare",      IncomeMultiplier = 2.0,  ExtraShieldSec = 15, UnlockNote = "+15s Khiên, x2.0 Thu nhập" },
+	{ Level = 3,  CashRequired = 45000,    MinRarity = "Epic",      IncomeMultiplier = 2.8,  ExtraShieldSec = 20, UnlockNote = "Mở Lầu 2 (+6 bể = 18), +20s Khiên, x2.8 Thu nhập" },
+	{ Level = 4,  CashRequired = 150000,   MinRarity = "Epic",      IncomeMultiplier = 3.6,  ExtraShieldSec = 25, UnlockNote = "+25s Khiên, x3.6 Thu nhập" },
+	{ Level = 5,  CashRequired = 450000,   MinRarity = "Legendary", IncomeMultiplier = 4.8,  ExtraShieldSec = 30, UnlockNote = "Mở Lầu 3 (+6 bể = 24), +30s Khiên, x4.8 Thu nhập" },
+	{ Level = 6,  CashRequired = 1200000,  MinRarity = "Legendary", IncomeMultiplier = 6.0,  ExtraShieldSec = 35, UnlockNote = "+35s Khiên, x6.0 Thu nhập" },
+	{ Level = 7,  CashRequired = 3000000,  MinRarity = "Mythic",    IncomeMultiplier = 7.5,  ExtraShieldSec = 40, UnlockNote = "+40s Khiên, x7.5 Thu nhập" },
+	{ Level = 8,  CashRequired = 6500000,  MinRarity = "Mythic",    IncomeMultiplier = 9.0,  ExtraShieldSec = 45, UnlockNote = "+45s Khiên, x9.0 Thu nhập" },
+	{ Level = 9,  CashRequired = 12000000, MinRarity = "Sea God",   IncomeMultiplier = 11.0, ExtraShieldSec = 50, UnlockNote = "+50s Khiên, x11 Thu nhập" },
+	{ Level = 10, CashRequired = 25000000, MinRarity = "Sea God",   IncomeMultiplier = 14.0, ExtraShieldSec = 60, UnlockNote = "Mở Lầu 4 (+6 bể = 30), +60s Khiên, x14 Thu nhập" },
+}
+
+for i=1,32 do
+	local r=RebirthConfig.Levels[i] or {Level=i,CashRequired=math.floor(25000000*1.32^(i-10)),IncomeMultiplier=14+(i-10)*2,ExtraShieldSec=60+i-10}
+	r.MinRarity=({"Rare","Epic","Legendary","Mythic","Sea God","Secret","OG","Titan"})[math.ceil(i/4)]
+	r.Count=(i-1)%4+1
+	r.UnlockNote=string.format("+1 ô • %d/40 ô • x%.1f thu nhập • +%ds khiên",8+i,r.IncomeMultiplier,r.ExtraShieldSec)
+	RebirthConfig.Levels[i]=r
+end
+function RebirthConfig.GetNext(currentLevel)
+	return RebirthConfig.Levels[currentLevel+1]
+]====],[====[local RebirthConfig = {Levels = {}}
+
+-- Minimum unmodified income per second in the Studio species registry.
+local tiers = {"Rare","Epic","Legendary","Mythic","Sea God","Secret","OG","Titan"}
+local income = {18,85,450,2400,10500,36000,135000,560000}
+local boosts = {1.5,2,2.8,3.6,4.8,6,7.5,9,11,14}
+local start = BaseConfig.GetMaxSlots(0)
+local limit = BaseConfig.MaxSlots
+for i = 1, limit-start do
+	local tier = math.ceil(i/4)
+	local count = (i-1)%4+1
+	local previous = RebirthConfig.Levels[i-1]
+	-- Price the required fish at the pre-rebirth rate for 2 to 7m10s.
+	local target = income[tier]*count*(previous and previous.IncomeMultiplier or 1)*(110+10*i)
+	local price = math.max(target, previous and previous.CashRequired*1.15 or 2500)
+	local unit = 10^math.max(2,math.floor(math.log10(price))-2)
+	RebirthConfig.Levels[i] = {
+		Level=i, MinRarity=tiers[tier], Count=count,
+		CashRequired=math.ceil(price/unit)*unit,
+		IncomeMultiplier=boosts[i] or 14+2*(i-10),
+		ExtraShieldSec=i<10 and 5+5*i or 50+i,
+	}
+end
+
+function RebirthConfig.GetNext(currentLevel, capacity)
+	local level = RebirthConfig.Levels[currentLevel+1]
+	local slots = math.max(BaseConfig.GetMaxSlots(currentLevel), capacity or 0)
+	if not level or slots >= limit then return nil end
+	local result = table.clone(level)
+	result.MaxSlots = slots+1
+	result.Floors = math.ceil(result.MaxSlots/BaseConfig.SlotsPerFloor)
+	local floor = slots%BaseConfig.SlotsPerFloor == 0 and "Mở tầng " or "Tầng "
+	result.UnlockNote = string.format("+1 ô (%d/%d) • %s%d\nx%.1f thu nhập • +%ds khiên",
+		result.MaxSlots, limit, floor, result.Floors, result.IncomeMultiplier, result.ExtraShieldSec)
+	return result
+]====]},
+{game.ServerScriptService.Modules.ProgressionManager,[====[function ProgressionManager.DoRebirth(player)
+	local data = DataManager.Get(player)
+	local base = BaseManager.PlayerBase[player]
+	if not data or not base then return end
+
+	for _,tank in base.Tanks:GetChildren() do
+        local pending=BaseManager.TankState[tank]
+        if pending and pending.Arrives then
+            gameEvent:FireClient(player,"Toast","Chờ cá bơi về bục trước khi tái sinh.",{255,206,90})
+            return
+        end
+    end
+    local nextReq = RebirthConfig.GetNext(data.Rebirths)
+	if not nextReq then
+		gameEvent:FireClient(player, "Toast", "Bạn đã đạt cấp Rebirth tối đa!", {255, 220, 75})
+		return
+	end
+	if data.Cash < nextReq.CashRequired then
+		gameEvent:FireClient(player, "Toast", "Chưa đủ $" .. nextReq.CashRequired .. " để Rebirth!", {220, 80, 80})
+		return
+	end
+
+	local minIdx = RarityConfig.Tiers[nextReq.MinRarity].Index
+	local matches = 0
+	for _, tank in ipairs(base.Tanks:GetChildren()) do
+		local st = BaseManager.TankState[tank]
+		if st and not st.Arrives and st.FishData then
+			local sp = FishRegistry.ById[st.FishData.SpeciesId]
+			if sp and RarityConfig.Tiers[sp.Rarity].Index >= minIdx then
+				matches += 1
+			end
+		end
+	end
+	if matches<nextReq.Count then
+		gameEvent:FireClient(player, "Toast", "Cần "..nextReq.Count.." sinh vật bậc " .. nextReq.MinRarity .. " trở lên!", {220, 80, 80})
+		return
+	end
+
+	data.Cash = 100
+	data.Rebirths += 1
+	data.LegacyCapacity=nil
+	for _, tank in ipairs(base.Tanks:GetChildren()) do
+		local st = BaseManager.TankState[tank]
+		if st and st.Visual then
+			BaseManager.PlacedVisuals[st.Visual] = nil
+			st.Visual:Destroy()
+		end
+		BaseManager.TankState[tank] = nil
+		BaseManager.UpdateTankVisual(tank)
+	end
+	BaseManager.UpdateBaseFloors(base, require(Modules:WaitForChild("Config"):WaitForChild("BaseConfig")).GetUnlockedFloorCount(data.Rebirths))
+	BaseManager.SyncPlayerTanksToData(player)
+	gameEvent:FireClient(player, "Toast", "🌟 REBIRTH CẤP " .. data.Rebirths .. " THÀNH CÔNG! " .. nextReq.UnlockNote, {255, 220, 70})
+]====],[====[function ProgressionManager.DoRebirth(player, expectedLevel)
+	local data = DataManager.Get(player)
+	local base = BaseManager.PlayerBase[player]
+	if not data or not base then return end
+
+	for _,tank in base.Tanks:GetChildren() do
+        local pending=BaseManager.TankState[tank]
+        if pending and pending.Arrives then
+            gameEvent:FireClient(player,"Toast","Chờ cá bơi về bục trước khi tái sinh.",{255,206,90})
+            return
+        end
+    end
+    local nextReq = RebirthConfig.GetNext(data.Rebirths, BaseManager.GetMaxSlots(player))
+	if not nextReq then
+		gameEvent:FireClient(player, "Toast", "Bạn đã đạt cấp Rebirth tối đa!", {255, 220, 75})
+		return
+	end
+	if expectedLevel ~= nextReq.Level then return end
+	if data.Cash < nextReq.CashRequired then
+		gameEvent:FireClient(player, "Toast", "Chưa đủ $" .. nextReq.CashRequired .. " để Rebirth!", {220, 80, 80})
+		return
+	end
+
+	local minIdx = RarityConfig.Tiers[nextReq.MinRarity].Index
+	local matches = 0
+	for _, tank in ipairs(base.Tanks:GetChildren()) do
+		local st = BaseManager.TankState[tank]
+		if st and not st.Arrives and st.FishData then
+			local sp = FishRegistry.ById[st.FishData.SpeciesId]
+			if sp and RarityConfig.Tiers[sp.Rarity].Index >= minIdx then
+				matches += 1
+			end
+		end
+	end
+	if matches<nextReq.Count then
+		gameEvent:FireClient(player, "Toast", "Cần "..nextReq.Count.." sinh vật bậc " .. nextReq.MinRarity .. " trở lên!", {220, 80, 80})
+		return
+	end
+
+	data.Cash = 0
+	data.Rebirths = nextReq.Level
+	if data.LegacyCapacity then data.LegacyCapacity = nextReq.MaxSlots end
+	for _, fish in pairs(data.HeldFish or {}) do
+		fish.StoredCash = 0
+	end
+	for _, tank in ipairs(base.Tanks:GetChildren()) do
+		local state = BaseManager.TankState[tank]
+		if state then
+			state.StoredCash = 0
+			if state.FishData then state.FishData.StoredCash = 0 end
+		end
+	end
+	BaseManager.SyncPlayerTanksToData(player)
+	BaseManager.UpdateBaseFloors(base, nextReq.Floors)
+	for _, tank in ipairs(base.Tanks:GetChildren()) do
+		if BaseManager.TankState[tank] then BaseManager.UpdateTankVisual(tank) end
+	end
+	BaseManager.RefreshBank(base)
+	gameEvent:FireClient(player, "Toast", "🌟 REBIRTH CẤP " .. data.Rebirths .. " THÀNH CÔNG! " .. nextReq.UnlockNote:gsub("\n", " • "), {255, 220, 70})
+	if not game:GetService("RunService"):IsStudio() and not DataManager.Save(player) then
+		warn("Rebirth save failed", player.UserId, data.Rebirths)
+	end
+]====]},
+{game.StarterGui.StealAFishHUD.Screens.Rebirth,[====[		local nextReq = RebirthConfig.GetNext(curReb)
+
+		-- Card 1: Current Status & Active Bonuses
+		local statusCard = Instance.new("Frame")
+		statusCard.LayoutOrder = 1
+		statusCard.Size = UDim2.new(1, -4, 0, 74)
+		statusCard.BackgroundColor3 = THEME.CardBg
+		statusCard.Parent = scroll
+		Instance.new("UICorner", statusCard).CornerRadius = UDim.new(0, 10)
+		local stStroke = Instance.new("UIStroke")
+		stStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		stStroke.Color = THEME.Violet
+		stStroke.Thickness = 1.4
+		stStroke.Transparency = 0.3
+		stStroke.Parent = statusCard
+
+		local curTitle = Instance.new("TextLabel")
+		curTitle.Position = UDim2.fromOffset(14, 10)
+		curTitle.Size = UDim2.new(1, -28, 0, 22)
+		curTitle.BackgroundTransparency = 1
+		curTitle.Font = Enum.Font.GothamBlack
+		curTitle.TextSize = 15
+		curTitle.TextXAlignment = Enum.TextXAlignment.Left
+		curTitle.TextColor3 = Color3.fromRGB(210, 168, 255)
+		curTitle.Text = "CẤP REBIRTH HIỆN TẠI: " .. tostring(curReb)
+		curTitle.Parent = statusCard
+
+		local bonusRow = Instance.new("Frame")
+		bonusRow.Position = UDim2.fromOffset(14, 38)
+		bonusRow.Size = UDim2.new(1, -28, 0, 24)
+		bonusRow.BackgroundTransparency = 1
+		bonusRow.Parent = statusCard
+		local bList = Instance.new("UIListLayout")
+		bList.FillDirection = Enum.FillDirection.Horizontal
+		bList.SortOrder = Enum.SortOrder.LayoutOrder
+		bList.Padding = UDim.new(0, 8)
+		bList.Parent = bonusRow
+
+		makePill(bonusRow, string.format("Thu nhập: x%.1f", curBonuses.IncomeMultiplier), THEME.Gold, Color3.fromRGB(48, 38, 18), 1)
+		makePill(bonusRow, string.format("Khiên: +%ds", curBonuses.ExtraShieldSec), THEME.Sky, Color3.fromRGB(20, 38, 62), 2)
+		makePill(bonusRow, string.format("Số ô: %d", curBonuses.MaxSlots), THEME.Emerald, Color3.fromRGB(20, 48, 40), 3)
+
+		if nextReq then
+			local hasCash = playerCash >= nextReq.CashRequired
+			local minTier = RarityConfig.Tiers[nextReq.MinRarity]
+			local minIdx = minTier and minTier.Index or 1
+			local matches=0
+			if data and data.Tanks then
+				for _, t in ipairs(data.Tanks) do
+					local sp = FishRegistry.ById[t.SpeciesId]
+					local rT = sp and RarityConfig.Tiers[sp.Rarity]
+					if rT and rT.Index >= minIdx then
+						matches+=1
+					end
+				end
+			end
+
+			local hasReqFish=matches>=nextReq.Count
+			-- Card 2: Requirements Checklist + Progress Bar
+			local reqCard = Instance.new("Frame")
+			reqCard.LayoutOrder = 2
+			reqCard.Size = UDim2.new(1, -4, 0, 134)
+			reqCard.BackgroundColor3 = THEME.CardBg
+			reqCard.Parent = scroll
+			Instance.new("UICorner", reqCard).CornerRadius = UDim.new(0, 10)
+			local rqStroke = Instance.new("UIStroke")
+			rqStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			rqStroke.Color = THEME.CardBorder
+			rqStroke.Thickness = 1.2
+			rqStroke.Transparency = 0.25
+			rqStroke.Parent = reqCard
+
+			local reqHdr = Instance.new("TextLabel")
+			reqHdr.Position = UDim2.fromOffset(14, 10)
+			reqHdr.Size = UDim2.new(1, -28, 0, 20)
+			reqHdr.BackgroundTransparency = 1
+			reqHdr.Font = Enum.Font.GothamBold
+			reqHdr.TextSize = 14
+			reqHdr.TextXAlignment = Enum.TextXAlignment.Left
+			reqHdr.TextColor3 = THEME.TextMain
+			reqHdr.Text = "Điều kiện lên Rebirth " .. tostring(nextReq.Level)
+			reqHdr.Parent = reqCard
+
+			local cashStatusLbl = Instance.new("TextLabel")
+			cashStatusLbl.Position = UDim2.fromOffset(14, 36)
+			cashStatusLbl.Size = UDim2.new(1, -28, 0, 18)
+			cashStatusLbl.BackgroundTransparency = 1
+			cashStatusLbl.Font = Enum.Font.GothamBold
+			cashStatusLbl.TextSize = 12
+			cashStatusLbl.TextXAlignment = Enum.TextXAlignment.Left
+			cashStatusLbl.TextColor3 = hasCash and THEME.Emerald or THEME.TextMuted
+			cashStatusLbl.Text = string.format("%s Tiền: $%s / $%s",
+				hasCash and "[ĐẠT]" or "[CHƯA ĐỦ]", formatNumber(playerCash), formatNumber(nextReq.CashRequired))
+			cashStatusLbl.Parent = reqCard
+
+			local barBg = Instance.new("Frame")
+			barBg.Position = UDim2.fromOffset(14, 58)
+			barBg.Size = UDim2.new(1, -28, 0, 10)
+			barBg.BackgroundColor3 = THEME.SubCardBg
+			barBg.Parent = reqCard
+			Instance.new("UICorner", barBg).CornerRadius = UDim.new(1, 0)
+
+			local barFill = Instance.new("Frame")
+			barFill.Size = UDim2.new(math.clamp(playerCash / math.max(1, nextReq.CashRequired), 0, 1), 0, 1, 0)
+			barFill.BackgroundColor3 = hasCash and THEME.Emerald or THEME.Violet
+			barFill.Parent = barBg
+			Instance.new("UICorner", barFill).CornerRadius = UDim.new(1, 0)
+
+			local fishStatusLbl = Instance.new("TextLabel")
+			fishStatusLbl.Position = UDim2.fromOffset(14, 78)
+			fishStatusLbl.Size = UDim2.new(1, -28, 0, 20)
+			fishStatusLbl.BackgroundTransparency = 1
+			fishStatusLbl.Font = Enum.Font.GothamBold
+			fishStatusLbl.TextSize = 12
+			fishStatusLbl.TextXAlignment = Enum.TextXAlignment.Left
+			fishStatusLbl.TextColor3 = hasReqFish and THEME.Emerald or THEME.TextMuted
+			fishStatusLbl.Text = string.format("%s Cá bậc %s trở lên  ("..matches.."/"..nextReq.Count..")",
+				hasReqFish and "[ĐẠT]" or "[CHƯA CÓ]", nextReq.MinRarity)
+			fishStatusLbl.Parent = reqCard
+
+			local warnNote = Instance.new("TextLabel")
+			warnNote.Position = UDim2.fromOffset(14, 102)
+			warnNote.Size = UDim2.new(1, -28, 0, 20)
+			warnNote.BackgroundTransparency = 1
+			warnNote.Font = Enum.Font.GothamMedium
+			warnNote.TextSize = 11
+			warnNote.TextXAlignment = Enum.TextXAlignment.Left
+			warnNote.TextColor3 = Color3.fromRGB(235, 175, 95)
+			warnNote.Text = "Lưu ý: Rebirth sẽ đặt lại tiền về $100 và làm trống bục cá hiện tại."
+			warnNote.Parent = reqCard
+
+			-- Card 3: Permanent Rewards
+			local rewCard = Instance.new("Frame")
+			rewCard.LayoutOrder = 3
+			rewCard.Size = UDim2.new(1, -4, 0, 66)
+			rewCard.BackgroundColor3 = THEME.SubCardBg
+			rewCard.Parent = scroll
+			Instance.new("UICorner", rewCard).CornerRadius = UDim.new(0, 10)
+			local rwStroke = Instance.new("UIStroke")
+			rwStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			rwStroke.Color = THEME.Gold
+			rwStroke.Thickness = 1.2
+			rwStroke.Transparency = 0.4
+			rwStroke.Parent = rewCard
+
+			local rewLbl = Instance.new("TextLabel")
+			rewLbl.Position = UDim2.fromOffset(14, 8)
+			rewLbl.Size = UDim2.new(1, -28, 1, -16)
+			rewLbl.BackgroundTransparency = 1
+			rewLbl.Font = Enum.Font.GothamBold
+			rewLbl.TextSize = 13
+			rewLbl.TextWrapped = true
+			rewLbl.TextXAlignment = Enum.TextXAlignment.Left
+			rewLbl.TextColor3 = THEME.Gold
+			rewLbl.Text = "Phần thưởng vĩnh viễn:\n" .. nextReq.UnlockNote
+			rewLbl.Parent = rewCard
+
+			local canRebirth = hasCash and hasReqFish
+			local rbBtn = Instance.new("TextButton")
+			rbBtn.LayoutOrder = 4
+			rbBtn.Size = UDim2.new(1, -4, 0, 44)
+			rbBtn.AutoButtonColor = false
+			rbBtn.Font = Enum.Font.GothamBlack
+			rbBtn.TextSize = 15
+			rbBtn.Parent = scroll
+			Instance.new("UICorner", rbBtn).CornerRadius = UDim.new(0, 10)
+
+			if canRebirth then
+				rbBtn.BackgroundColor3 = THEME.Violet
+				rbBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+				rbBtn.Text = "THỰC HIỆN REBIRTH CẤP " .. tostring(nextReq.Level)
+				bindButtonFeedback(rbBtn, THEME.Violet, THEME.VioletHover)
+				rbBtn.MouseButton1Click:Connect(function()
+					actionRemote:FireServer("DoRebirth")
+					closeModal()
+				end)
+			else
+				rbBtn.BackgroundColor3 = THEME.LockedBg
+				rbBtn.TextColor3 = THEME.LockedText
+				rbBtn.Text = "CHƯA ĐỦ ĐIỀU KIỆN REBIRTH"
+				local lkStroke = Instance.new("UIStroke")
+				lkStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+				lkStroke.Color = Color3.fromRGB(92, 106, 130)
+				lkStroke.Thickness = 1.2
+				lkStroke.Parent = rbBtn
+				rbBtn.MouseButton1Click:Connect(function()
+					actionRemote:FireServer("DoRebirth")
+				end)
+			end
+		else
+			local maxCard = Instance.new("Frame")
+			maxCard.LayoutOrder = 2
+			maxCard.Size = UDim2.new(1, -4, 0, 88)
+			maxCard.BackgroundColor3 = THEME.SubCardBg
+			maxCard.Parent = scroll
+			Instance.new("UICorner", maxCard).CornerRadius = UDim.new(0, 10)
+			local maxLbl = Instance.new("TextLabel")
+			maxLbl.Size = UDim2.fromScale(1, 1)
+			maxLbl.BackgroundTransparency = 1
+			maxLbl.Font = Enum.Font.GothamBlack
+			maxLbl.TextSize = 16
+			maxLbl.TextColor3 = THEME.Gold
+			maxLbl.Text = "Bạn đã đạt cấp Rebirth tối đa (" .. tostring(curReb) .. ")!"
+]====],[====[		local nextReq = RebirthConfig.GetNext(curReb, curBonuses.MaxSlots)
+
+		-- Card 1: Current Status & Active Bonuses
+		local statusCard = Instance.new("Frame")
+		statusCard.LayoutOrder = 1
+		statusCard.Size = UDim2.new(1, -4, 0, 74)
+		statusCard.BackgroundColor3 = THEME.CardBg
+		statusCard.Parent = scroll
+		Instance.new("UICorner", statusCard).CornerRadius = UDim.new(0, 10)
+		local stStroke = Instance.new("UIStroke")
+		stStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		stStroke.Color = THEME.Violet
+		stStroke.Thickness = 1.4
+		stStroke.Transparency = 0.3
+		stStroke.Parent = statusCard
+
+		local curTitle = Instance.new("TextLabel")
+		curTitle.Position = UDim2.fromOffset(14, 10)
+		curTitle.Size = UDim2.new(1, -28, 0, 22)
+		curTitle.BackgroundTransparency = 1
+		curTitle.Font = Enum.Font.GothamBlack
+		curTitle.TextSize = 15
+		curTitle.TextXAlignment = Enum.TextXAlignment.Left
+		curTitle.TextColor3 = Color3.fromRGB(210, 168, 255)
+		curTitle.Text = "CẤP REBIRTH HIỆN TẠI: " .. tostring(curReb)
+		curTitle.Parent = statusCard
+
+		local bonusRow = Instance.new("Frame")
+		bonusRow.Position = UDim2.fromOffset(14, 38)
+		bonusRow.Size = UDim2.new(1, -28, 0, 24)
+		bonusRow.BackgroundTransparency = 1
+		bonusRow.Parent = statusCard
+		local bList = Instance.new("UIListLayout")
+		bList.FillDirection = Enum.FillDirection.Horizontal
+		bList.SortOrder = Enum.SortOrder.LayoutOrder
+		bList.Padding = UDim.new(0, 8)
+		bList.Parent = bonusRow
+
+		makePill(bonusRow, string.format("Thu nhập: x%.1f", curBonuses.IncomeMultiplier), THEME.Gold, Color3.fromRGB(48, 38, 18), 1)
+		makePill(bonusRow, string.format("Khiên: +%ds", curBonuses.ExtraShieldSec), THEME.Sky, Color3.fromRGB(20, 38, 62), 2)
+		makePill(bonusRow, string.format("Số ô: %d", curBonuses.MaxSlots), THEME.Emerald, Color3.fromRGB(20, 48, 40), 3)
+
+		if nextReq then
+			local hasCash = playerCash >= nextReq.CashRequired
+			local minTier = RarityConfig.Tiers[nextReq.MinRarity]
+			local minIdx = minTier and minTier.Index or 1
+			local matches=0
+			if data and data.Tanks then
+				for _, t in ipairs(data.Tanks) do
+					local sp = FishRegistry.ById[t.SpeciesId]
+					local rT = sp and RarityConfig.Tiers[sp.Rarity]
+					if rT and rT.Index >= minIdx then
+						matches+=1
+					end
+				end
+			end
+
+			local hasReqFish=matches>=nextReq.Count
+			-- Card 2: Requirements Checklist + Progress Bar
+			local reqCard = Instance.new("Frame")
+			reqCard.LayoutOrder = 2
+			reqCard.Size = UDim2.new(1, -4, 0, 134)
+			reqCard.BackgroundColor3 = THEME.CardBg
+			reqCard.Parent = scroll
+			Instance.new("UICorner", reqCard).CornerRadius = UDim.new(0, 10)
+			local rqStroke = Instance.new("UIStroke")
+			rqStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			rqStroke.Color = THEME.CardBorder
+			rqStroke.Thickness = 1.2
+			rqStroke.Transparency = 0.25
+			rqStroke.Parent = reqCard
+
+			local reqHdr = Instance.new("TextLabel")
+			reqHdr.Position = UDim2.fromOffset(14, 10)
+			reqHdr.Size = UDim2.new(1, -28, 0, 20)
+			reqHdr.BackgroundTransparency = 1
+			reqHdr.Font = Enum.Font.GothamBold
+			reqHdr.TextSize = 14
+			reqHdr.TextXAlignment = Enum.TextXAlignment.Left
+			reqHdr.TextColor3 = THEME.TextMain
+			reqHdr.Text = "Điều kiện lên Rebirth " .. tostring(nextReq.Level)
+			reqHdr.Parent = reqCard
+
+			local cashStatusLbl = Instance.new("TextLabel")
+			cashStatusLbl.Position = UDim2.fromOffset(14, 36)
+			cashStatusLbl.Size = UDim2.new(1, -28, 0, 18)
+			cashStatusLbl.BackgroundTransparency = 1
+			cashStatusLbl.Font = Enum.Font.GothamBold
+			cashStatusLbl.TextScaled = true
+			cashStatusLbl.TextXAlignment = Enum.TextXAlignment.Left
+			cashStatusLbl.TextColor3 = hasCash and THEME.Emerald or THEME.TextMuted
+			cashStatusLbl.Text = string.format("%s Tiền: $%s / $%s",
+				hasCash and "[ĐẠT]" or "[CHƯA ĐỦ]", formatNumber(playerCash), formatNumber(nextReq.CashRequired))
+			cashStatusLbl.Parent = reqCard
+
+			local barBg = Instance.new("Frame")
+			barBg.Position = UDim2.fromOffset(14, 58)
+			barBg.Size = UDim2.new(1, -28, 0, 10)
+			barBg.BackgroundColor3 = THEME.SubCardBg
+			barBg.Parent = reqCard
+			Instance.new("UICorner", barBg).CornerRadius = UDim.new(1, 0)
+
+			local barFill = Instance.new("Frame")
+			barFill.Size = UDim2.new(math.clamp(playerCash / math.max(1, nextReq.CashRequired), 0, 1), 0, 1, 0)
+			barFill.BackgroundColor3 = hasCash and THEME.Emerald or THEME.Violet
+			barFill.Parent = barBg
+			Instance.new("UICorner", barFill).CornerRadius = UDim.new(1, 0)
+
+			local fishStatusLbl = Instance.new("TextLabel")
+			fishStatusLbl.Position = UDim2.fromOffset(14, 78)
+			fishStatusLbl.Size = UDim2.new(1, -28, 0, 20)
+			fishStatusLbl.BackgroundTransparency = 1
+			fishStatusLbl.Font = Enum.Font.GothamBold
+			fishStatusLbl.TextSize = 12
+			fishStatusLbl.TextXAlignment = Enum.TextXAlignment.Left
+			fishStatusLbl.TextColor3 = hasReqFish and THEME.Emerald or THEME.TextMuted
+			fishStatusLbl.Text = string.format("%s Cá bậc %s trở lên  ("..matches.."/"..nextReq.Count..")",
+				hasReqFish and "[ĐẠT]" or "[CHƯA CÓ]", nextReq.MinRarity)
+			fishStatusLbl.Parent = reqCard
+
+			local warnNote = Instance.new("TextLabel")
+			warnNote.Position = UDim2.fromOffset(14, 102)
+			warnNote.Size = UDim2.new(1, -28, 0, 20)
+			warnNote.BackgroundTransparency = 1
+			warnNote.Font = Enum.Font.GothamMedium
+			warnNote.TextSize = 11
+			warnNote.TextXAlignment = Enum.TextXAlignment.Left
+			warnNote.TextColor3 = Color3.fromRGB(235, 175, 95)
+			warnNote.Text = "Ví và tiền chưa thu về $0. Giữ toàn bộ cá."
+			warnNote.Parent = reqCard
+
+			-- Card 3: Permanent Rewards
+			local rewCard = Instance.new("Frame")
+			rewCard.LayoutOrder = 3
+			rewCard.Size = UDim2.new(1, -4, 0, 66)
+			rewCard.BackgroundColor3 = THEME.SubCardBg
+			rewCard.Parent = scroll
+			Instance.new("UICorner", rewCard).CornerRadius = UDim.new(0, 10)
+			local rwStroke = Instance.new("UIStroke")
+			rwStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			rwStroke.Color = THEME.Gold
+			rwStroke.Thickness = 1.2
+			rwStroke.Transparency = 0.4
+			rwStroke.Parent = rewCard
+
+			local rewLbl = Instance.new("TextLabel")
+			rewLbl.Position = UDim2.fromOffset(14, 8)
+			rewLbl.Size = UDim2.new(1, -28, 1, -16)
+			rewLbl.BackgroundTransparency = 1
+			rewLbl.Font = Enum.Font.GothamBold
+			rewLbl.TextSize = 13
+			rewLbl.TextWrapped = true
+			rewLbl.TextXAlignment = Enum.TextXAlignment.Left
+			rewLbl.TextColor3 = THEME.Gold
+			rewLbl.Text = nextReq.UnlockNote
+			rewLbl.Parent = rewCard
+
+			local canRebirth = hasCash and hasReqFish
+			local rbBtn = Instance.new("TextButton")
+			rbBtn.LayoutOrder = 4
+			rbBtn.Size = UDim2.new(1, -4, 0, 44)
+			rbBtn.AutoButtonColor = false
+			rbBtn.Font = Enum.Font.GothamBlack
+			rbBtn.TextSize = 15
+			rbBtn.Parent = scroll
+			Instance.new("UICorner", rbBtn).CornerRadius = UDim.new(0, 10)
+
+			if canRebirth then
+				rbBtn.BackgroundColor3 = THEME.Violet
+				rbBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+				rbBtn.Text = "THỰC HIỆN REBIRTH CẤP " .. tostring(nextReq.Level)
+				bindButtonFeedback(rbBtn, THEME.Violet, THEME.VioletHover)
+				rbBtn.MouseButton1Click:Connect(function()
+					actionRemote:FireServer("DoRebirth", nextReq.Level)
+					closeModal()
+				end)
+			else
+				rbBtn.BackgroundColor3 = THEME.LockedBg
+				rbBtn.TextColor3 = THEME.LockedText
+				rbBtn.Text = "CHƯA ĐỦ ĐIỀU KIỆN REBIRTH"
+				local lkStroke = Instance.new("UIStroke")
+				lkStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+				lkStroke.Color = Color3.fromRGB(92, 106, 130)
+				lkStroke.Thickness = 1.2
+				lkStroke.Parent = rbBtn
+				rbBtn.Interactable = false
+			end
+		else
+			local maxCard = Instance.new("Frame")
+			maxCard.LayoutOrder = 2
+			maxCard.Size = UDim2.new(1, -4, 0, 88)
+			maxCard.BackgroundColor3 = THEME.SubCardBg
+			maxCard.Parent = scroll
+			Instance.new("UICorner", maxCard).CornerRadius = UDim.new(0, 10)
+			local maxLbl = Instance.new("TextLabel")
+			maxLbl.Size = UDim2.fromScale(1, 1)
+			maxLbl.BackgroundTransparency = 1
+			maxLbl.Font = Enum.Font.GothamBlack
+			maxLbl.TextSize = 16
+			maxLbl.TextColor3 = THEME.Gold
+			maxLbl.Text = "Đã mở đủ " .. curBonuses.MaxSlots .. " ô cá!"
+]====]},
+{game.ServerScriptService.MainServer,[====[		ProgressionManager.DoRebirth(player)
+]====],[====[		if Carry.Pending(player) then
+			gameEvent:FireClient(player, "Toast", "Hãy mang cá về nhà trước khi tái sinh.", {255,200,80})
+			return
+		end
+		ProgressionManager.DoRebirth(player, arg)
+]====]}
+}
+for _,e in edits do e[2],e[3]=e[3],e[2] end
+local function change(e,src)
+ local i,j=string.find(src,e[2],1,true)
+ assert(i and not string.find(src,e[2],j+1,true),"Source changed: "..e[1].Name)
+ return src:sub(1,i-1)..e[3]..src:sub(j+1)
+end
+for _,e in edits do change(e,editor:GetEditorSource(e[1])) end
+local history=game:GetService("ChangeHistoryService")
+local id=history:TryBeginRecording("FishRebirth")
+local ok,err=pcall(function()
+ for _,e in edits do
+  editor:UpdateSourceAsync(e[1],function(src) return change(e,src) end)
+ end
+end)
+if id then history:FinishRecording(id,ok and Enum.FinishRecordingOperation.Commit or Enum.FinishRecordingOperation.Cancel) end
+assert(ok,err)
+return #edits

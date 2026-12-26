@@ -1,0 +1,4 @@
+interface:
+  display_name: "Roblox Studio MCP"
+  short_description: "Connect Studio, inspect places and verify sync ownership"
+  default_prompt: "Use $roblox-studio-mcp to identify the connected test place without changing it."

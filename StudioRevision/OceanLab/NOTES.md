@@ -1,0 +1,4 @@
+# OceanLab · Edit 102237113296729
+One machine at (34,0.62,0), scale 1.36. Build.luau creates it only when absent. Studio paths: Workspace.OceanLab, ServerScriptService.LabPort, StarterPlayer.StarterPlayerScripts.LabShortcut, ServerScriptService.MainServer and Modules.BaseManager under ServerScriptService. Use rollback.txt in Edit for matching sources only. Do not sync the older src tree.
+Guaranteed purchases I/II only. Requires a new collection after the update. Radar marks visited harbor sites. Existing DataManager saves fields, no new store. A failed save leaves the upgrade applied in memory pending next save.
+Luau CLI verify.luau and transactions.luau passed with mock fixtures. Desktop model and mock UI preview inspected. Next: fresh isolated Play with multiple customers and reconnect, test narrow screens. Not published.

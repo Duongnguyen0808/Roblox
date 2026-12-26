@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Art and PBR"
+  short_description: "Diagnose mesh, shading, material and texture import issues"
+  default_prompt: "Use $game-3d-pbr to diagnose a plastic-looking prop under matched lighting."

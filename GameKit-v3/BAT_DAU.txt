@@ -1,0 +1,49 @@
+GAMEKIT 3.0   |   Blender + Luau   |   Codex và Antigravity
+
+1. THỬ NGAY, CHƯA CẦN CÀI BLENDER
+Giải nén cả ZIP vào một thư mục riêng, chẳng hạn D:\Tools\GameKit-v3.
+Xem ảnh thật ở example-output\Preview.png và Front.png.
+Mở HarborDemo.rbxlx bằng Roblox Studio (File > Open from File). Không mở đè lên game chính.
+Bấm Play, đi đến quầy và chọn “Xem mẫu”. Ban đầu quầy là mẫu khối để thử code.
+Bấm Stop. Chọn File > Import, nhập example-output\HarborStall.glb. Kiểm tra chủ sở hữu và tùy chọn tải lên trước khi xác nhận. Không cần phát hành game.
+Trong Explorer, đặt tên Model hoặc MeshPart gốc vừa nhập là HarborStall.
+Chuyển nó vào ServerStorage > GameKitTemplates. Không đặt thêm lớp Folder bao quanh.
+Bấm Play lần nữa. Output phải có VisualSource = Imported, và lời nhắc hiện “Mô hình đã nhập”.
+Nếu hướng quầy ngược, đổi yawDegrees trong ReplicatedStorage > GameKitShared > Catalog từ 0 thành 180.
+Nếu chưa nhập, quầy khối vẫn xuất hiện. File GLB không tự nhúng vào bản đồ.
+Nếu Studio không mở được XML, xem cách ghép tay trong payload\gamekit\example\ARCHITECTURE.md.
+
+2. DỰNG LẠI BẰNG BLENDER
+Tải Windows Installer từ https://www.blender.org/download/ và cài như bình thường.
+Mở payload\gamekit\blender\RunBlender.cmd bằng cách nhấp đúp. Đọc file trước khi chạy.
+Lệnh này chỉ dựng quầy mẫu, tạo hai ảnh, file .blend, .glb và báo cáo kiểm tra.
+Kết quả mới ở payload\gamekit\.local\stall-... Không cần cài Python riêng cho Blender.
+Lỗi không tìm thấy Blender? Mở PowerShell tại thư mục chứa file .cmd, dùng đường dẫn thật:
+$env:BLENDER_EXE = 'C:\Program Files\Blender Foundation\Blender 4.5\blender.exe'
+.\RunBlender.cmd check
+.\RunBlender.cmd build
+
+3. CÀI CHO AGENT HOẶC NÂNG CẤP TỪ 2.0
+Để thư mục bộ kit bên ngoài thư mục code. Mở PowerShell ở nơi có install.py.
+Chỉ phần cài tự động này cần Python 3.10+ trên Windows. Có thể cài thủ công nếu thiếu Python.
+Đổi đường dẫn sau thành đúng thư mục mà bạn mở bằng Codex/Antigravity, không trỏ vào payload.
+$Project = 'C:\Users\Admin\Downloads\StudioRoblox\Roblox'
+py -3 .\install.py "$Project" --profile fishing --upgrade-v2 --keep-existing
+Đọc bản xem trước. Nếu đúng đích, đóng các phiên đang ghi vào dự án và chạy:
+py -3 .\install.py "$Project" --profile fishing --upgrade-v2 --keep-existing --apply
+
+Game khác thì đổi fishing thành general. Không dùng cả hai cấu hình trên cùng dự án.
+--upgrade-v2 chỉ thay AGENTS.md gốc nếu trùng bản 2.0 chưa chỉnh sửa và tạo bản sao lưu.
+Nếu có KEEP, giữ nguyên tài liệu riêng của bạn. Kiểm tra AGENTS.md có chỉ dẫn đọc gamekit/WORKFLOW.md. Nếu chưa có, ghép đoạn GameKit 3 từ payload/AGENTS.md. Với game cá, kiểm tra gamekit/PROJECT.md đã có quy tắc từ profiles/fishing.md. Không chép đè nhật ký hoặc quy tắc đã sửa.
+Cài thủ công: chép các tệp còn thiếu từ payload vào thư mục gốc. Gộp quy tắc như trên. Giữ nguyên thư mục .agents và các tệp cá. Không dùng project JSON của ví dụ để thay thế project chính.
+Nếu chỉ có GameKit-v3/payload/AGENTS.md bên trong thư mục Roblox, kit chưa được cài đúng vị trí.
+Nếu Rojo đang đồng bộ toàn bộ thư mục dự án, kiểm tra ánh xạ trước. Không đưa ví dụ vào game chính.
+
+4. DÙNG HẰNG NGÀY
+Mở START_HERE.html. Chọn công cụ, chọn “Tự xử lý và kiểm tra”, “Dựng 3D với Blender” hoặc “Chia code Luau thành mô-đun”. Gõ mục tiêu, sao chép prompt rồi gửi agent. Nội dung tự nhập được giữ nguyên.
+Dùng chung một thư mục cho hai agent. Chỉ cho một bên ghi tại một thời điểm. GameKit không tự cấp quyền tải lên, không tự phát hành và không tự sửa cá của đồng đội.
+Các lựa chọn kỹ thuật thông thường được giao cho agent. Những việc liên quan quyền, chi phí, mất dữ liệu hoặc xuất bản vẫn cần quyết định của bạn nếu chưa được cho phép.
+
+5. MỨC ĐÃ KIỂM TRA
+Đã chạy Blender nền 4.3.2 trên Linux, xem ảnh và nhập lại GLB bằng một phiên Blender mới.
+Đã kiểm tra cấu trúc XML, các file Luau và logic mẫu bằng kiểm thử mô phỏng. Chưa chạy Roblox Studio, Antigravity, Windows hay đo FPS trên điện thoại. Hãy thử trên bản đồ mẫu trước.

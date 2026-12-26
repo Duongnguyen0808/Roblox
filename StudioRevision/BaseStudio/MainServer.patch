@@ -1,0 +1,46 @@
+--- a/MainServer.server.luau
++++ b/MainServer.server.luau
+@@ -9,3 +9,3 @@
+ local MutationConfig = require(Modules:WaitForChild("Config"):WaitForChild("MutationConfig"))
+-local RebirthConfig = require(Modules:WaitForChild("Config"):WaitForChild("RebirthConfig"))
++
+ 
+@@ -26,2 +26,4 @@
+ local shieldCooldowns = {}
++local House = require(SrvModules:WaitForChild("HouseManager"))
++House.start()
+ local packs=require(Modules:WaitForChild("Config"):WaitForChild("CoinPacks"))
+@@ -138,2 +140,3 @@
+ 	BoatManager.SyncPlayerBoat(player)
++	House.attach(base,data)
+ 
+@@ -190,2 +193,14 @@
+ 	BaseManager.SyncPlayerTanksToData(player)
++	House.release(player,leavingBase)
++	if leavingBase then
++		shieldCooldowns[leavingBase:GetAttribute("BaseId")] = nil
++		leavingBase:SetAttribute("ShieldEndsAt",0)
++		local back=leavingBase:FindFirstChild("BackShieldGate")
++		if back then
++			back:SetAttribute("Active",false)
++			back.Transparency=1
++			back.Position=Vector3.new(back.Position.X,back:GetAttribute("OpenY") or back.Position.Y,back.Position.Z)
++		end
++		updateShieldGateBanner(leavingBase,"",false)
++	end
+ 	BaseManager.ReleaseBase(player)
+@@ -216,4 +231,4 @@
+ 			local data = DataManager.Get(player)
+-			local bonus = RebirthConfig.GetBonuses(data and data.Rebirths or 0)
+-			local dur = 60 + (bonus.ExtraShieldSec or 0)
++			if not data then return end
++			local dur = House.duration(data)
+ 			activateBaseShield(base, dur)
+@@ -465,4 +480,5 @@
+ 					end
+-					shieldCooldowns[i] = now + 15
+-					base.ShieldButton.ShieldBillboard.Label.Text = "Hồi: 15s"
++					local cooldown = House.cooldown(base)
++					shieldCooldowns[i] = now + cooldown
++					base.ShieldButton.ShieldBillboard.Label.Text = "Hồi: "..cooldown.."s"
+ 					updateShieldGateBanner(base, "", false)

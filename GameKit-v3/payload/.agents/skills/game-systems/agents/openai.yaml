@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gameplay Systems"
+  short_description: "Implement state transitions, AI behavior and game rules"
+  default_prompt: "Use $game-systems to trace one rule from input to cleanup and test interruptions."

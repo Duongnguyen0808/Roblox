@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Handoff"
+  short_description: "Transfer work between agents and recover interrupted edits"
+  default_prompt: "Use $game-handoff to resume the active task from verified local evidence."

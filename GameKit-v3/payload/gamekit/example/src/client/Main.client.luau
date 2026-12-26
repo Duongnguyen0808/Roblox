@@ -1,0 +1,5 @@
+local shared = game:GetService("ReplicatedStorage"):WaitForChild("GameKitShared")
+local config = require(shared:WaitForChild("Catalog"))
+local view = require(script.Parent:WaitForChild("MarketView"))
+local dispose = view.mount(config)
+script.Destroying:Connect(dispose)

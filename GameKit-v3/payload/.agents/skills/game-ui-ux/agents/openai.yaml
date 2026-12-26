@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game UI and UX"
+  short_description: "Build responsive menus, HUDs and input flows"
+  default_prompt: "Use $game-ui-ux to polish one screen and verify its smallest supported layout."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Animation"
+  short_description: "Fix motion timing, rig playback, props and camera transitions"
+  default_prompt: "Use $game-animation to make a transition interruptible and test its endpoints."

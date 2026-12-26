@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Networking"
+  short_description: "Verify multiplayer authority, prediction and replication"
+  default_prompt: "Use $game-network to test late join and duplicate requests for this feature."

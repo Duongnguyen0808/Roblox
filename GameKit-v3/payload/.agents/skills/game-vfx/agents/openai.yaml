@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game VFX"
+  short_description: "Tune particle bursts, trails and combat readability"
+  default_prompt: "Use $game-vfx to time a readable impact effect with a cheaper fallback."

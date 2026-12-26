@@ -41,10 +41,10 @@ function FishStreamManager.SpawnOne()
 	local trait = TraitConfig.Roll()
 	local rarityInfo = RarityConfig.Tiers[species.Rarity]
 
-	local xPos = math.random(-7, 7)
+	local xPos = math.random(-11, 11)
 	local s = species.Scale or 1
 	local yPos = 0.85 + math.min(2.6, s * 0.36) -- Float clearly above water surface, bigger rare fish sit higher
-	local zPos = -81
+	local zPos = -145
 	local model = FishModelBuilder.Build(species, mut.Name, trait.Name, Vector3.new(xPos, yPos, zPos), 1.2)
 	model.Name = "StreamFish_" .. species.Id
 	model:SetAttribute("FishState", "Swimming")
@@ -193,7 +193,7 @@ function FishStreamManager.Step(dt, elapsed)
 			end
 		else
 			rec.Pos += Vector3.new(0, 0, rec.Speed * dt)
-			if rec.Pos.Z >= 82 then
+			if rec.Pos.Z >= 146 then
 				rec.Done = true
 				rec.Model:Destroy()
 				table.remove(FishStreamManager.Active, i)

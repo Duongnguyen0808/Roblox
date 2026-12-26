@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Saves and Economy"
+  short_description: "Handle saves, migrations, inventory and purchase retries"
+  default_prompt: "Use $game-data to prove the reward survives a retry and interrupted save."

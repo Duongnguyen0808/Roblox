@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Design"
+  short_description: "Prototype a loop, level, encounter or progression curve"
+  default_prompt: "Use $game-design to design a small playable experiment and a measurable exit test."

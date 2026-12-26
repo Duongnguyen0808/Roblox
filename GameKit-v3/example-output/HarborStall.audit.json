@@ -1,0 +1,20 @@
+{
+  "file": "HarborStall.glb",
+  "sha256": "082b119df51a9b8acbe410d9f3b2d415a5f1b0995638440f97d574006dc8f3a5",
+  "blender": "4.3.2",
+  "meshes": [
+    {
+      "name": "HarborStall",
+      "triangles": 14060,
+      "dimensions_blender": [
+        8.97,
+        5.06,
+        7.76
+      ],
+      "materials": 1
+    }
+  ],
+  "embedded_images": 1,
+  "studio": "NOT RUN",
+  "mobile": "NOT RUN"
+}

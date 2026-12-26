@@ -1,0 +1,2074 @@
+[
+  {
+    "id": "clownfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\clownfish.glb",
+    "bytes": 3649408,
+    "tris": 6892,
+    "size": [
+      0.911,
+      0.5539,
+      0.3333
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "anchovy",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\anchovy.glb",
+    "bytes": 1097104,
+    "tris": 7136,
+    "size": [
+      0.9732,
+      0.3571,
+      0.2616
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "sardine",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\sardine.glb",
+    "bytes": 1105092,
+    "tris": 7136,
+    "size": [
+      0.8932,
+      0.3955,
+      0.2662
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "herring",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\herring.glb",
+    "bytes": 1105540,
+    "tris": 7136,
+    "size": [
+      0.8656,
+      0.4003,
+      0.2657
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "mullet",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\mullet.glb",
+    "bytes": 1132188,
+    "tris": 7136,
+    "size": [
+      0.9251,
+      0.4149,
+      0.3118
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "blue_tang",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\blue_tang.glb",
+    "bytes": 1131836,
+    "tris": 7136,
+    "size": [
+      0.8798,
+      0.682,
+      0.3425
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "yellow_tang",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\yellow_tang.glb",
+    "bytes": 1232776,
+    "tris": 10256,
+    "size": [
+      0.9059,
+      0.6457,
+      0.2923
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "butterflyfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\butterflyfish.glb",
+    "bytes": 1230088,
+    "tris": 10256,
+    "size": [
+      0.9633,
+      0.588,
+      0.3082
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "damselfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\damselfish.glb",
+    "bytes": 1113260,
+    "tris": 7136,
+    "size": [
+      0.9689,
+      0.6014,
+      0.3641
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "gobies",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\gobies.glb",
+    "bytes": 1111480,
+    "tris": 6892,
+    "size": [
+      0.9856,
+      0.4115,
+      0.3782
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "blenny",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\blenny.glb",
+    "bytes": 1220600,
+    "tris": 10012,
+    "size": [
+      0.9416,
+      0.3346,
+      0.3129
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "sand_lance",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\sand_lance.glb",
+    "bytes": 1092252,
+    "tris": 7136,
+    "size": [
+      0.9444,
+      0.3475,
+      0.2451
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "sprat",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\sprat.glb",
+    "bytes": 1094452,
+    "tris": 7136,
+    "size": [
+      0.8771,
+      0.3497,
+      0.269
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "capelin",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\capelin.glb",
+    "bytes": 1098512,
+    "tris": 7136,
+    "size": [
+      0.874,
+      0.3291,
+      0.2315
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "reef_mackerel",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\reef_mackerel.glb",
+    "bytes": 1244244,
+    "tris": 10256,
+    "size": [
+      0.8792,
+      0.3712,
+      0.2939
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "hermit_crab",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\hermit_crab.glb",
+    "bytes": 1016332,
+    "tris": 5848,
+    "size": [
+      0.9433,
+      0.4358,
+      1.069
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "shore_crab",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\shore_crab.glb",
+    "bytes": 930720,
+    "tris": 3780,
+    "size": [
+      0.7864,
+      0.2848,
+      1.0605
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "sea_urchin",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\sea_urchin.glb",
+    "bytes": 899752,
+    "tris": 5156,
+    "size": [
+      1.093,
+      0.7318,
+      0.9917
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "sand_dollar",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\sand_dollar.glb",
+    "bytes": 782024,
+    "tris": 2172,
+    "size": [
+      0.8122,
+      0.1004,
+      0.7185
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "common_starfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\common_starfish.glb",
+    "bytes": 846208,
+    "tris": 3992,
+    "size": [
+      0.9962,
+      0.1921,
+      1.0396
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "sea_cucumber",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\sea_cucumber.glb",
+    "bytes": 841996,
+    "tris": 3972,
+    "size": [
+      0.8281,
+      0.2355,
+      0.2599
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "blue_mussel",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\blue_mussel.glb",
+    "bytes": 915316,
+    "tris": 6012,
+    "size": [
+      0.8096,
+      0.2608,
+      0.4179
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "pacific_oyster",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\pacific_oyster.glb",
+    "bytes": 1008484,
+    "tris": 9028,
+    "size": [
+      0.8568,
+      0.2,
+      0.7486
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "cockle",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\cockle.glb",
+    "bytes": 913756,
+    "tris": 6012,
+    "size": [
+      0.7754,
+      0.33,
+      0.6949
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "scallop",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\scallop.glb",
+    "bytes": 980060,
+    "tris": 7832,
+    "size": [
+      0.8198,
+      0.1854,
+      0.785
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "sea_snail",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\sea_snail.glb",
+    "bytes": 796700,
+    "tris": 2644,
+    "size": [
+      0.8261,
+      0.5229,
+      0.3037
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "limpet",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\limpet.glb",
+    "bytes": 724336,
+    "tris": 436,
+    "size": [
+      0.7366,
+      0.282,
+      0.7366
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "barnacle",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\barnacle.glb",
+    "bytes": 747704,
+    "tris": 1120,
+    "size": [
+      0.6532,
+      0.3266,
+      0.6148
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "krill",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\krill.glb",
+    "bytes": 847068,
+    "tris": 2080,
+    "size": [
+      1.078,
+      0.3256,
+      0.4257
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "pink_shrimp",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\pink_shrimp.glb",
+    "bytes": 847520,
+    "tris": 2080,
+    "size": [
+      1.0792,
+      0.3296,
+      0.4516
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "bluefin_tuna",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\bluefin_tuna.glb",
+    "bytes": 3469024,
+    "tris": 7192,
+    "size": [
+      1.0185,
+      0.4681,
+      0.3599
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "yellowfin_tuna",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\yellowfin_tuna.glb",
+    "bytes": 3488604,
+    "tris": 7192,
+    "size": [
+      0.9525,
+      0.5409,
+      0.3634
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "pufferfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\pufferfish.glb",
+    "bytes": 3637684,
+    "tris": 8824,
+    "size": [
+      0.9783,
+      0.4023,
+      0.4808
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "lionfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\lionfish.glb",
+    "bytes": 3690896,
+    "tris": 10012,
+    "size": [
+      0.8733,
+      0.6655,
+      0.5872
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "swordfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\swordfish.glb",
+    "bytes": 3504004,
+    "tris": 7204,
+    "size": [
+      1.4384,
+      0.3937,
+      0.2848
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "barracuda",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\barracuda.glb",
+    "bytes": 1126116,
+    "tris": 7424,
+    "size": [
+      0.8857,
+      0.3518,
+      0.2772
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "parrotfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\parrotfish.glb",
+    "bytes": 1136140,
+    "tris": 6892,
+    "size": [
+      0.9953,
+      0.556,
+      0.3517
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "emperor_angelfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\emperor_angelfish.glb",
+    "bytes": 1256236,
+    "tris": 10012,
+    "size": [
+      0.8778,
+      0.5931,
+      0.3422
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "flame_angelfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\flame_angelfish.glb",
+    "bytes": 1161320,
+    "tris": 6892,
+    "size": [
+      0.9911,
+      0.5724,
+      0.3037
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "red_snapper",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\red_snapper.glb",
+    "bytes": 1101836,
+    "tris": 7136,
+    "size": [
+      0.9166,
+      0.5058,
+      0.3489
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "grouper",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\grouper.glb",
+    "bytes": 1238008,
+    "tris": 10012,
+    "size": [
+      0.9837,
+      0.4559,
+      0.4088
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "reef_mahi_mahi",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\reef_mahi_mahi.glb",
+    "bytes": 1159604,
+    "tris": 7136,
+    "size": [
+      0.8566,
+      0.4756,
+      0.2984
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "reef_flying_fish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\reef_flying_fish.glb",
+    "bytes": 1095396,
+    "tris": 7136,
+    "size": [
+      0.9512,
+      0.3565,
+      1.0029
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "reef_seahorse",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\reef_seahorse.glb",
+    "bytes": 839980,
+    "tris": 3688,
+    "size": [
+      0.6989,
+      0.8596,
+      0.2335
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "reef_mandarin_dragonet",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\reef_mandarin_dragonet.glb",
+    "bytes": 3650132,
+    "tris": 4024,
+    "size": [
+      1.0049,
+      0.52,
+      0.3918
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "moon_jellyfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\moon_jellyfish.glb",
+    "bytes": 998412,
+    "tris": 6368,
+    "size": [
+      0.5701,
+      0.649,
+      0.5701
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "box_jellyfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\box_jellyfish.glb",
+    "bytes": 905892,
+    "tris": 3824,
+    "size": [
+      0.3639,
+      0.9029,
+      0.3633
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "sea_nettle",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\sea_nettle.glb",
+    "bytes": 1094880,
+    "tris": 6368,
+    "size": [
+      0.5474,
+      0.8233,
+      0.5135
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "blue_button_jelly",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\blue_button_jelly.glb",
+    "bytes": 1373080,
+    "tris": 14540,
+    "size": [
+      0.9888,
+      0.58,
+      0.983
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "comb_jelly",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\comb_jelly.glb",
+    "bytes": 858464,
+    "tris": 2432,
+    "size": [
+      0.4932,
+      0.2864,
+      0.4932
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "sea_anemone",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\sea_anemone.glb",
+    "bytes": 1003392,
+    "tris": 6120,
+    "size": [
+      0.6755,
+      0.6689,
+      0.7944
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "sea_pen",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\sea_pen.glb",
+    "bytes": 1222380,
+    "tris": 13604,
+    "size": [
+      0.3832,
+      0.8612,
+      0.1043
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 2
+  },
+  {
+    "id": "brain_coral",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\brain_coral.glb",
+    "bytes": 1021668,
+    "tris": 9204,
+    "size": [
+      0.8269,
+      0.5941,
+      0.7352
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "fan_coral",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\fan_coral.glb",
+    "bytes": 780168,
+    "tris": 1746,
+    "size": [
+      0.9034,
+      0.7256,
+      0.0815
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "nautilus",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\nautilus.glb",
+    "bytes": 797640,
+    "tris": 2600,
+    "size": [
+      0.676,
+      0.4362,
+      0.2078
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "reef_cuttlefish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\reef_cuttlefish.glb",
+    "bytes": 1226924,
+    "tris": 10852,
+    "size": [
+      1.0885,
+      0.2789,
+      0.4111
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "common_squid",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\common_squid.glb",
+    "bytes": 1224684,
+    "tris": 10812,
+    "size": [
+      1.1475,
+      0.2657,
+      0.3969
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "blue_lobster",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\blue_lobster.glb",
+    "bytes": 869980,
+    "tris": 2700,
+    "size": [
+      1.056,
+      0.3459,
+      0.4578
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "mantis_shrimp",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\mantis_shrimp.glb",
+    "bytes": 960564,
+    "tris": 4272,
+    "size": [
+      1.0271,
+      0.2714,
+      0.4276
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "spiny_lobster",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\spiny_lobster.glb",
+    "bytes": 855952,
+    "tris": 2080,
+    "size": [
+      1.0693,
+      0.3421,
+      0.4551
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "stingray",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\stingray.glb",
+    "bytes": 848900,
+    "tris": 1760,
+    "size": [
+      1.2279,
+      0.1321,
+      0.7526
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "manta_ray",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\manta_ray.glb",
+    "bytes": 3010388,
+    "tris": 1872,
+    "size": [
+      1.2641,
+      0.1693,
+      1.4549
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "spotted_eagle_ray",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\spotted_eagle_ray.glb",
+    "bytes": 930820,
+    "tris": 4284,
+    "size": [
+      1.1972,
+      0.1641,
+      1.1399
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "cownose_ray",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\cownose_ray.glb",
+    "bytes": 859048,
+    "tris": 1760,
+    "size": [
+      1.1077,
+      0.1466,
+      1.0946
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "electric_ray",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\electric_ray.glb",
+    "bytes": 823272,
+    "tris": 1760,
+    "size": [
+      1.2298,
+      0.1355,
+      0.7449
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "moray_eel",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\moray_eel.glb",
+    "bytes": 1074272,
+    "tris": 8484,
+    "size": [
+      1.2166,
+      0.1615,
+      0.1512
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "ribbon_eel",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\ribbon_eel.glb",
+    "bytes": 1110308,
+    "tris": 8484,
+    "size": [
+      1.1595,
+      0.1689,
+      0.1436
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "conger_eel",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\conger_eel.glb",
+    "bytes": 1052080,
+    "tris": 8484,
+    "size": [
+      1.169,
+      0.1512,
+      0.1427
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "giant_pacific_octopus",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\giant_pacific_octopus.glb",
+    "bytes": 1139060,
+    "tris": 8660,
+    "size": [
+      0.9434,
+      0.5742,
+      0.9389
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "blue_ringed_octopus",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\blue_ringed_octopus.glb",
+    "bytes": 1271468,
+    "tris": 11740,
+    "size": [
+      0.935,
+      0.5713,
+      0.9576
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "flamboyant_cuttlefish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\flamboyant_cuttlefish.glb",
+    "bytes": 1237684,
+    "tris": 10812,
+    "size": [
+      1.1669,
+      0.2602,
+      0.3987
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "vampire_squid",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\vampire_squid.glb",
+    "bytes": 1155276,
+    "tris": 8660,
+    "size": [
+      0.8451,
+      0.5457,
+      1.0258
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "dumbo_octopus",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\dumbo_octopus.glb",
+    "bytes": 1164588,
+    "tris": 9084,
+    "size": [
+      0.9483,
+      0.5847,
+      1.0011
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "leafy_sea_dragon",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\leafy_sea_dragon.glb",
+    "bytes": 845208,
+    "tris": 3688,
+    "size": [
+      0.7622,
+      0.8484,
+      0.2294
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "stonefish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\stonefish.glb",
+    "bytes": 1218024,
+    "tris": 10012,
+    "size": [
+      0.9628,
+      0.551,
+      0.5293
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "horseshoe_crab",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\horseshoe_crab.glb",
+    "bytes": 816780,
+    "tris": 1252,
+    "size": [
+      1.0321,
+      0.2495,
+      0.6369
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "spider_crab",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\spider_crab.glb",
+    "bytes": 947464,
+    "tris": 3780,
+    "size": [
+      0.7272,
+      0.3212,
+      1.6753
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "king_crab",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\king_crab.glb",
+    "bytes": 942004,
+    "tris": 3780,
+    "size": [
+      0.7285,
+      0.2864,
+      1.4231
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "coconut_crab",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\coconut_crab.glb",
+    "bytes": 925512,
+    "tris": 3780,
+    "size": [
+      0.7852,
+      0.2983,
+      1.0821
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "decorated_crab",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\decorated_crab.glb",
+    "bytes": 936788,
+    "tris": 3992,
+    "size": [
+      0.7347,
+      0.3759,
+      1.1137
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "fiddler_crab",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\fiddler_crab.glb",
+    "bytes": 932872,
+    "tris": 3780,
+    "size": [
+      0.7416,
+      0.287,
+      1.0323
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "porcelain_crab",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\porcelain_crab.glb",
+    "bytes": 940172,
+    "tris": 3780,
+    "size": [
+      0.7718,
+      0.3067,
+      1.1198
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "giant_isopod",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\giant_isopod.glb",
+    "bytes": 834148,
+    "tris": 2080,
+    "size": [
+      1.0346,
+      0.3461,
+      0.4322
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "sea_slug",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\sea_slug.glb",
+    "bytes": 986028,
+    "tris": 8080,
+    "size": [
+      0.8678,
+      0.3026,
+      0.4316
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "blue_dragon_nudibranch",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\blue_dragon_nudibranch.glb",
+    "bytes": 858900,
+    "tris": 1520,
+    "size": [
+      0.795,
+      0.1733,
+      0.5633
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "spanish_dancer_nudibranch",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\spanish_dancer_nudibranch.glb",
+    "bytes": 988628,
+    "tris": 8080,
+    "size": [
+      0.8352,
+      0.2857,
+      0.4582
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "sea_hare",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\sea_hare.glb",
+    "bytes": 983332,
+    "tris": 8080,
+    "size": [
+      0.9041,
+      0.3192,
+      0.4265
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "crown_of_thorns_starfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\crown_of_thorns_starfish.glb",
+    "bytes": 937936,
+    "tris": 6492,
+    "size": [
+      1.1064,
+      0.1763,
+      1.0847
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "feather_star",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\feather_star.glb",
+    "bytes": 875444,
+    "tris": 4812,
+    "size": [
+      1.0824,
+      0.1427,
+      1.0377
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "basket_star",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\basket_star.glb",
+    "bytes": 795920,
+    "tris": 2712,
+    "size": [
+      1.0514,
+      0.1497,
+      1.0812
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "hammerhead_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\hammerhead_shark.glb",
+    "bytes": 3283824,
+    "tris": 5312,
+    "size": [
+      1.0266,
+      0.4563,
+      0.5346
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "tiger_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\tiger_shark.glb",
+    "bytes": 3425368,
+    "tris": 7748,
+    "size": [
+      1.0765,
+      0.3716,
+      0.4189
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "mako_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\mako_shark.glb",
+    "bytes": 3420780,
+    "tris": 7748,
+    "size": [
+      1.1037,
+      0.3848,
+      0.3784
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "thresher_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\thresher_shark.glb",
+    "bytes": 3418620,
+    "tris": 7748,
+    "size": [
+      1.4329,
+      0.3541,
+      0.4045
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "sawfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\sawfish.glb",
+    "bytes": 939808,
+    "tris": 3048,
+    "size": [
+      1.4394,
+      0.3306,
+      0.4196
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "blacktip_reef_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\blacktip_reef_shark.glb",
+    "bytes": 1100268,
+    "tris": 7748,
+    "size": [
+      1.1002,
+      0.3575,
+      0.3827
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "whitetip_reef_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\whitetip_reef_shark.glb",
+    "bytes": 1085044,
+    "tris": 7748,
+    "size": [
+      1.0068,
+      0.3516,
+      0.4028
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "bull_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\bull_shark.glb",
+    "bytes": 1076300,
+    "tris": 7748,
+    "size": [
+      0.9918,
+      0.3585,
+      0.3848
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "lemon_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\lemon_shark.glb",
+    "bytes": 1098028,
+    "tris": 7748,
+    "size": [
+      1.0057,
+      0.3633,
+      0.4011
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "nurse_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\nurse_shark.glb",
+    "bytes": 1100032,
+    "tris": 7796,
+    "size": [
+      1.1165,
+      0.3744,
+      0.4103
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "zebra_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\zebra_shark.glb",
+    "bytes": 1155872,
+    "tris": 7748,
+    "size": [
+      1.0863,
+      0.3406,
+      0.4037
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "oceanic_whitetip_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\oceanic_whitetip_shark.glb",
+    "bytes": 1091712,
+    "tris": 7748,
+    "size": [
+      1.0498,
+      0.3379,
+      0.397
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "sailfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\sailfish.glb",
+    "bytes": 3793520,
+    "tris": 12924,
+    "size": [
+      1.2587,
+      0.506,
+      0.2859
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "blue_marlin",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\blue_marlin.glb",
+    "bytes": 3514952,
+    "tris": 7204,
+    "size": [
+      1.3216,
+      0.4548,
+      0.2749
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "goblin_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\goblin_shark.glb",
+    "bytes": 3403804,
+    "tris": 7828,
+    "size": [
+      1.2973,
+      0.3595,
+      0.4148
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "whale_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\whale_shark.glb",
+    "bytes": 3538736,
+    "tris": 7960,
+    "size": [
+      1.0347,
+      0.378,
+      0.3775
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "basking_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\basking_shark.glb",
+    "bytes": 3202500,
+    "tris": 4496,
+    "size": [
+      1.1115,
+      0.4151,
+      0.5134
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "megamouth_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\megamouth_shark.glb",
+    "bytes": 3233292,
+    "tris": 4544,
+    "size": [
+      1.1391,
+      0.3153,
+      0.535
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "frilled_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\frilled_shark.glb",
+    "bytes": 1078640,
+    "tris": 9324,
+    "size": [
+      1.1589,
+      0.1544,
+      0.1429
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "greenland_shark",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\greenland_shark.glb",
+    "bytes": 3369128,
+    "tris": 7748,
+    "size": [
+      1.1292,
+      0.3426,
+      0.4024
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "reef_oarfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\reef_oarfish.glb",
+    "bytes": 1141192,
+    "tris": 8636,
+    "size": [
+      1.1563,
+      0.3542,
+      0.0954
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "anglerfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\anglerfish.glb",
+    "bytes": 1094924,
+    "tris": 7444,
+    "size": [
+      1.0031,
+      0.6472,
+      0.4929
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "fangtooth",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\fangtooth.glb",
+    "bytes": 1082992,
+    "tris": 7180,
+    "size": [
+      0.8681,
+      0.6131,
+      0.3881
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "dragonfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\dragonfish.glb",
+    "bytes": 1169108,
+    "tris": 11604,
+    "size": [
+      1.103,
+      0.1534,
+      0.1578
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "gulper_eel",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\gulper_eel.glb",
+    "bytes": 1052604,
+    "tris": 8484,
+    "size": [
+      1.2084,
+      0.2555,
+      0.2503
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "barreleye",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\barreleye.glb",
+    "bytes": 1077476,
+    "tris": 6892,
+    "size": [
+      0.9304,
+      0.5078,
+      0.3699
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "reef_giant_squid",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\reef_giant_squid.glb",
+    "bytes": 3550976,
+    "tris": 10972,
+    "size": [
+      1.6575,
+      0.2967,
+      0.3986
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "colossal_squid",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\colossal_squid.glb",
+    "bytes": 3526776,
+    "tris": 10972,
+    "size": [
+      1.661,
+      0.3008,
+      0.437
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "humpback_whale",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\humpback_whale.glb",
+    "bytes": 3352808,
+    "tris": 8068,
+    "size": [
+      1.1264,
+      0.2329,
+      0.5937
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "reef_sperm_whale",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\reef_sperm_whale.glb",
+    "bytes": 2831124,
+    "tris": 5644,
+    "size": [
+      1.0475,
+      0.2373,
+      0.436
+    ],
+    "texturePx": 1024,
+    "customHero": true,
+    "expectedBones": 4
+  },
+  {
+    "id": "reef_narwhal",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\reef_narwhal.glb",
+    "bytes": 3487636,
+    "tris": 6668,
+    "size": [
+      1.4902,
+      0.1916,
+      0.4046
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "reef_beluga_whale",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\reef_beluga_whale.glb",
+    "bytes": 3277084,
+    "tris": 6588,
+    "size": [
+      1.021,
+      0.1964,
+      0.4191
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "reef_fin_whale",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\reef_fin_whale.glb",
+    "bytes": 1082752,
+    "tris": 8068,
+    "size": [
+      1.014,
+      0.1948,
+      0.4
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "reef_gray_whale",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\reef_gray_whale.glb",
+    "bytes": 1056172,
+    "tris": 6848,
+    "size": [
+      1.1055,
+      0.3395,
+      0.3949
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "leatherback_sea_turtle",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\leatherback_sea_turtle.glb",
+    "bytes": 848852,
+    "tris": 3978,
+    "size": [
+      0.7985,
+      0.284,
+      1.0749
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "dugong",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\dugong.glb",
+    "bytes": 1030448,
+    "tris": 6588,
+    "size": [
+      1.087,
+      0.2063,
+      0.4166
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "giant_oceanic_manta",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\giant_oceanic_manta.glb",
+    "bytes": 2995444,
+    "tris": 1872,
+    "size": [
+      1.205,
+      0.1793,
+      1.4804
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "megalodon",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\megalodon.glb",
+    "bytes": 2902832,
+    "tris": 9704,
+    "size": [
+      1.066,
+      0.5,
+      0.67
+    ],
+    "texturePx": 1024,
+    "customHero": true,
+    "expectedBones": 4
+  },
+  {
+    "id": "mosasaurus",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\mosasaurus.glb",
+    "bytes": 2867372,
+    "tris": 5892,
+    "size": [
+      1.065,
+      0.29,
+      0.464
+    ],
+    "texturePx": 1024,
+    "customHero": true,
+    "expectedBones": 4
+  },
+  {
+    "id": "dunkleosteus",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\dunkleosteus.glb",
+    "bytes": 3203372,
+    "tris": 10012,
+    "size": [
+      0.9014,
+      0.4976,
+      0.4881
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "pliosaurus",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\pliosaurus.glb",
+    "bytes": 3098624,
+    "tris": 7620,
+    "size": [
+      1.1533,
+      0.1896,
+      0.3983
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "ichthyosaurus",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\ichthyosaurus.glb",
+    "bytes": 3156376,
+    "tris": 7448,
+    "size": [
+      1.2292,
+      0.2909,
+      0.3889
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "basilosaurus",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\basilosaurus.glb",
+    "bytes": 3053336,
+    "tris": 6848,
+    "size": [
+      0.9822,
+      0.3107,
+      0.4181
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "kronosaurus",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\kronosaurus.glb",
+    "bytes": 3134852,
+    "tris": 7620,
+    "size": [
+      1.2102,
+      0.1871,
+      0.3846
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "orca",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\orca.glb",
+    "bytes": 2393556,
+    "tris": 5988,
+    "size": [
+      1.032,
+      0.4365,
+      0.456
+    ],
+    "texturePx": 1024,
+    "customHero": true,
+    "expectedBones": 4
+  },
+  {
+    "id": "blue_whale",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\blue_whale.glb",
+    "bytes": 2641604,
+    "tris": 5940,
+    "size": [
+      1.076,
+      0.187,
+      0.49
+    ],
+    "texturePx": 1024,
+    "customHero": true,
+    "expectedBones": 4
+  },
+  {
+    "id": "leviathan",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\leviathan.glb",
+    "bytes": 3597304,
+    "tris": 6884,
+    "size": [
+      1.11,
+      0.3506,
+      0.584
+    ],
+    "texturePx": 1024,
+    "customHero": true,
+    "expectedBones": 4
+  },
+  {
+    "id": "kraken_giant_octopus",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\kraken_giant_octopus.glb",
+    "bytes": 3469412,
+    "tris": 8748,
+    "size": [
+      0.8878,
+      0.6256,
+      0.9609
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "abyssal_sea_dragon",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\abyssal_sea_dragon.glb",
+    "bytes": 3350592,
+    "tris": 11756,
+    "size": [
+      1.1239,
+      0.3236,
+      0.1472
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "giant_sea_serpent",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\giant_sea_serpent.glb",
+    "bytes": 3167372,
+    "tris": 8636,
+    "size": [
+      1.2204,
+      0.3558,
+      0.1461
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "giant_lion_s_mane_jellyfish",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\giant_lion_s_mane_jellyfish.glb",
+    "bytes": 1062500,
+    "tris": 7680,
+    "size": [
+      0.6257,
+      0.9803,
+      0.6257
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "portuguese_man_o_war",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\portuguese_man_o_war.glb",
+    "bytes": 1027904,
+    "tris": 5972,
+    "size": [
+      0.5754,
+      0.9016,
+      0.5352
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "reef_bowhead_whale",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\reef_bowhead_whale.glb",
+    "bytes": 1017736,
+    "tris": 6588,
+    "size": [
+      1.1264,
+      0.2307,
+      0.4204
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "southern_right_whale",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\southern_right_whale.glb",
+    "bytes": 1062708,
+    "tris": 6588,
+    "size": [
+      1.0024,
+      0.2219,
+      0.3745
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "false_killer_whale",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\false_killer_whale.glb",
+    "bytes": 1035264,
+    "tris": 6848,
+    "size": [
+      1.1061,
+      0.2854,
+      0.3844
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "giant_deep_sea_siphonophore",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\giant_deep_sea_siphonophore.glb",
+    "bytes": 866600,
+    "tris": 4774,
+    "size": [
+      1.222,
+      0.3297,
+      0.1083
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "giant_oarfish_titan",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\giant_oarfish_titan.glb",
+    "bytes": 3506244,
+    "tris": 8636,
+    "size": [
+      1.2179,
+      0.3356,
+      0.1051
+    ],
+    "texturePx": 1024,
+    "customHero": false,
+    "expectedBones": 4
+  },
+  {
+    "id": "giant_ancient_ammonite",
+    "file": "C:\\Users\\Admin\\Downloads\\StudioRoblox\\Roblox\\MarineArt\\individual_fish\\glbs\\giant_ancient_ammonite.glb",
+    "bytes": 774156,
+    "tris": 2068,
+    "size": [
+      0.5912,
+      0.4607,
+      0.2193
+    ],
+    "texturePx": 512,
+    "customHero": false,
+    "expectedBones": 4
+  }
+]

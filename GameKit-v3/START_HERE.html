@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>GameKit · Tạo prompt cho game</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#172923;font:16px/1.55 "Segoe UI",Arial,sans-serif}main{max-width:1080px;margin:auto;padding:24px 32px}header,.flex,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #cbd2c7;padding-bottom:17px}b{font-size:21px;letter-spacing:-.6px}b span{display:inline-block;background:#1b423a;color:#dbfa8c;font:bold 18px monospace;padding:4px 9px;border-radius:6px;margin-right:8px}nav{gap:20px}a{color:#23614f;text-underline-offset:4px;font-weight:600;font-size:14px}h1{font-size:clamp(30px,4.6vw,50px);letter-spacing:-1.7px;line-height:1.13;margin:32px 0 8px}p{margin:0 0 23px;color:#465d55}.panes{display:grid;grid-template-columns:1fr 1.06fr;gap:22px}.panel{border:1px solid #d4dbd1;padding:24px;background:#fff;border-radius:16px;min-width:0}label,legend,.lbl{font-size:14px;font-weight:650;display:block;margin-bottom:6px}input,select,textarea,button{font:inherit;border-radius:8px}select,textarea,input[type=text]{width:100%;background:#fafbf9;color:#142d26;padding:10px 12px;border:1px solid #bbc9bf;font-size:15px}textarea{resize:vertical;min-height:86px;display:block}button{cursor:pointer;color:inherit;border:0;font-weight:600;padding:9px 16px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #40ae95;outline-offset:3px}.switch{background:#eef1ed;padding:4px;border-radius:10px;display:flex}.switch button{background:none;flex:1}.switch button[aria-pressed=true]{background:#20493e;color:white}.field{margin-top:14px}.out{background:#102e29;color:#f1f7ee;border-color:#102e29;display:flex;flex-direction:column}.out textarea{background:#102e29;font:15px/1.62 Consolas,monospace;color:#eef8e8;padding:0;height:240px;flex:1;resize:vertical;border:none;margin:20px 0}.out button{background:#d2f57e;color:#112f29}.out .flex{border-bottom:1px solid #3a534b;padding-bottom:16px}#size,#msg{color:#c0d5c8;font-size:13px}#msg{min-height:22px;margin:7px 0 0}.check{display:flex;align-items:flex-start;gap:8px;margin:14px 0 0;font-weight:500}.check input{accent-color:#184837;width:17px;height:17px;flex-shrink:0}details{margin:21px 0;padding:14px 0;border-top:1px solid #cbd2c7}summary{cursor:pointer;font-weight:650}li{margin:8px 0}code{overflow-wrap:anywhere}small{color:#516860} @media(max-width:750px){main{padding:18px 14px}.panes{grid-template-columns:1fr}.panel{padding:17px}nav{gap:12px}.out textarea{min-height:315px}.switch button{font-size:15px;padding:9px 4px}}
+select{max-width:100%}.field small{display:block;margin-top:6px;line-height:1.45}.panel{overflow-wrap:anywhere}h1{line-height:1.22}#result{overflow-wrap:anywhere}@media(max-width:420px){select{font-size:14px;padding-inline:7px}.out .flex{gap:6px}}</style></head><body>
+<main><header><b><span>G</span>GameKit <small>3.0</small></b><nav><a href="BAT_DAU.txt">Dùng bản 3.0</a><a href="guides/WINDOWS.md">Cài đặt</a><a href="payload/gamekit/SWITCH.md">Chuyển agent</a><a href="guides/SOURCES.md">Nguồn tham khảo</a></nav></header>
+<h1>Tạo prompt cho game</h1><p>Chọn công cụ và tác vụ, nhập mục tiêu rồi sao chép prompt để dùng trong Codex hoặc Antigravity.</p>
+<div class="panes"><section class="panel">
+<div class="lbl" id="lb">Công cụ đang dùng</div>
+<div class="switch" role="group" aria-labelledby="lb"><button id="codex" aria-pressed="true">Codex</button><button id="ag" aria-pressed="false">Antigravity</button></div>
+<div class="field"><label for="action">Tác vụ</label><select id="action"></select></div>
+<div class="field"><label for="goal">Mục tiêu hoặc lỗi cần sửa</label><textarea id="goal" placeholder="Ví dụ: Nút đóng bị khuất trên điện thoại màn hình nhỏ."></textarea></div>
+<div class="field"><label for="scope">Phạm vi được phép sửa (nếu có)</label><input id="scope" type="text" placeholder="Ví dụ: Chỉ sửa bảng túi đồ"><small>Prompt mẫu dùng tiếng Anh. Hai ô trên giữ nguyên nội dung bạn nhập, không tự dịch.</small></div>
+<div class="field"><label for="depth">Chế độ làm việc</label><select id="depth"><option>Tập trung vào yêu cầu</option><option>Phân tích chuyên sâu</option><option>Chỉ đọc, không chỉnh sửa</option></select></div>
+<label class="check"><input type="checkbox" id="fish">Nhắc AI giữ nguyên tài nguyên và hệ thống cá của đồng đội</label>
+</section><section class="panel out"><div class="flex"><b>Prompt cho AI</b><span id="size"></span></div>
+<textarea id="result" readonly aria-label="Prompt đã tạo" lang="en" spellcheck="false"></textarea>
+<button id="copy">Sao chép prompt</button><div id="msg" role="status"></div></section></div>
+<details open><summary>Thử Blender và Luau ngay</summary><p>Mở <b style="font-size:inherit">HarborDemo.rbxlx</b> bằng Roblox Studio và nhấn Play để xem mẫu khối. Dừng Play, nhập <b style="font-size:inherit">example-output/HarborStall.glb</b>, đặt tên HarborStall rồi đưa vào ServerStorage → GameKitTemplates. Nhấn Play lại để kiểm tra.</p><a href="example-output/Preview.png">Xem ảnh Blender</a> · <a href="BAT_DAU.txt">Cách nâng cấp và chạy Blender</a></details><details><summary>Lần đầu dùng GameKit?</summary><ol>
+<li>Giải nén toàn bộ ZIP bên ngoài thư mục game. Làm theo <a href="guides/WINDOWS.md">hướng dẫn cài đặt trên Windows</a>. Đặt <code>AGENTS.md</code>, <code>.agents/skills/</code> và <code>gamekit/</code> trong cùng thư mục gốc của dự án.</li>
+<li>Chọn “Khảo sát dự án” để xác định nơi cần sửa và phần phải giữ nguyên. Với game câu cá, hãy dùng cấu hình <code>fishing</code> khi cài đặt và bật lời nhắc bảo vệ cá ở trên.</li>
+<li>Khi đổi công cụ, chọn “Tạm dừng để bàn giao” và chờ agent cũ ngừng chỉnh sửa. Mở cùng thư mục bằng công cụ mới, rồi chọn “Tiếp nhận công việc”. Nếu agent cũ hết lượt giữa chừng, chọn “Khôi phục sau gián đoạn”.</li>
+</ol></details>
+<small>Trang này hoạt động ngoại tuyến, không tải lên hay lưu nội dung bạn nhập. Chế độ làm việc chỉ thay đổi prompt. Bạn chọn mô hình và mức suy luận trong Codex hoặc Antigravity.</small>
+</main>
+<script>
+const items=[
+["Khảo sát dự án","game-handoff","Inspect only. Identify the engine, current target, source of truth, relevant build checks and protected areas. Give a compact map and flag unknowns. Make no changes."],
+["Tạm dừng để bàn giao","game-handoff","Checkpoint progress in gamekit/HANDOFF.md. Include pending side effects, edits, tests and next action. Stop your writes and mark READY only when safe."],
+["Tiếp nhận công việc","game-handoff","Read gamekit/HANDOFF.md. Reconcile the actual worktree, editor and prior writer status. Continue the first unverified step, preserving unrelated changes."],
+["Khôi phục sau gián đoạn","game-handoff","The prior agent reached its limit. Treat notes as potentially stale. Check active jobs, actual staged, unstaged and untracked changes and live editor state. Avoid repeated side effects. Resume only after reconciling ownership."],
+["Giao diện và điều khiển","game-ui-ux","Trace one action and polish its complete interaction. Preserve behavior and localization. Compare matched captures on the smallest supported viewport and desktop."],
+["Hiệu ứng hình ảnh (VFX)","game-vfx","Prototype the core cue, specify timing and verify cancellation, overlap and a cheaper variant at gameplay distance."],
+["Chuyển động và camera","game-animation","Identify the motion owner, tune contact timing and test repeated reversal, cancellation and teardown."],
+["Mô hình 3D và vật liệu","game-3d-pbr","Isolate silhouette, material and lighting causes. Test one prop with matched views and preserve collision and ownership."],
+["Hiệu ứng âm thanh","game-audio","Check cue timing, overlapping sources, mute accessibility and teardown."],
+["Thử nghiệm vòng lặp chơi","game-design","Design one playable decision, a failure and a retry. Define one measurable playtest question."],
+["Cơ chế chơi và NPC","game-systems","Trace the existing state transitions and fix one behavior. Test invalid input, interruption and replay."],
+["Chế độ nhiều người chơi","game-network","Trace authority and confirm duplicate requests, disconnects and late join behavior with isolated fixtures."],
+["Lưu dữ liệu và phần thưởng","game-data","Inspect data ownership and retry handling. Use disposable fixtures. Verify interrupted saves and duplicate grants without live actions."],
+["Tối ưu hiệu năng","game-performance","Compare equivalent runs. Isolate one measured bottleneck, retest it and report any unmeasured targets."],
+["Kiểm thử trước khi phát hành","game-qa","Run relevant safe checks. Report PASS, FAIL, BLOCKED or NOT RUN with evidence and rollback. Do not publish."],
+["Kết nối Roblox Studio","roblox-studio-mcp","List available Studio windows and capabilities. Identify the intended test target. Do not open, run or edit a place."],
+["Tự xử lý và kiểm tra","game-systems","Complete the user's goal in the actual project. Use gamekit/WORKFLOW.md and the relevant skill. Make routine decisions yourself. Implement a reversible improvement, verify it, fix visible defects and report the real results in Vietnamese. If no goal is supplied, inspect only and propose the most valuable next task."],
+["Dựng 3D với Blender","game-3d-pbr","Follow gamekit/blender/PIPELINE.md. Verify background Blender. Make the requested original prop in an isolated build folder. Deliver its editable source, GLB, matched previews and fresh import audit. Inspect and correct visible issues before handing off. Without a specified prop, run the bundled HarborStall sample. No cloud writes."],
+["Chia code Luau thành mô-đun","game-systems","Read gamekit/example/ARCHITECTURE.md. Trace the existing production bootstrap, source mappings and owning scripts. Implement the requested feature through small modules. Keep server authority, client visuals and data separate. Preserve existing contracts. Do not install the demo into the live game."],
+["Tiếp tục từ báo cáo về cá","game-handoff","Read gamekit/WORKFLOW.md. Treat MarineArt with 150 species as a provisional reference. Trace the active place, registry and sync mapping before drawing conclusions. Preserve the 27 and 50 species variants. Leave all fish work untouched. Do not start a batch rebuild. Check the compatible read-only evidence and continue safe, independently owned improvements. Do not ask me to select a texture size or species list. State what remains unverified."],
+["Thử quầy hàng trong Studio","roblox-studio-mcp","Follow gamekit/example/ARCHITECTURE.md using only the isolated HarborDemo test place. Verify placeholder and imported static template if present. Check the prompt, ground alignment and output. No live-game edits, uploads or publishing. Report the exact status."]
+];
+const el=id=>document.getElementById(id);
+let codex=true;
+items.forEach((a,i)=>el('action').add(new Option(a[0],i)));
+function render(){
+const i=+el('action').value, a=items[i], readonly=el('depth').selectedIndex===2;
+const task=readonly&&i>=16?"Inspect the requested task only. Report the current state, risks and one recommendation.":readonly&&i>=1&&i<=3?"Inspect the current handoff, source changes and writer state. Describe the next safe action.":a[2];
+const fragments=[(codex?"$":"/")+a[1],"Read AGENTS.md and gamekit/PROJECT.md.",task];
+if(!readonly && i>=4 && i!==15)fragments.push("Choose sensible defaults without asking about routine technical choices. Protect teammates' work. Use local tests and report blockers honestly.");
+if(el('goal').value.trim())fragments.push("Goal: "+el('goal').value.trim());
+if(el('scope').value.trim())fragments.push((readonly?"Review scope: ":"Scope: ")+el('scope').value.trim());
+if(el('fish').checked)fragments.push("Keep all teammate-owned fish assets, code and data read-only, including indirect changes through parents and shared resources.");
+if(readonly)fragments.push("Read only. No edits, syncs, checkpoints or external actions.");
+else if(el('depth').selectedIndex===1)fragments.push("Check version-matched primary sources where needed. Compare plausible causes, choose a discriminating test and explain the decision with evidence. State uncertainty.");
+if(i>3&&i!==15)fragments.push("Report evidence and untested items concisely.");
+el('result').value=fragments.join(" ");el('size').textContent=el('result').value.length+" ký tự";el("msg").textContent="";
+el("codex").setAttribute("aria-pressed",String(codex));el("ag").setAttribute("aria-pressed",String(!codex));
+}
+el("codex").onclick=()=>{codex=true;render()};el("ag").onclick=()=>{codex=false;render()};
+for(const key of ['action','goal','scope','depth','fish'])el(key).addEventListener("input",render);
+el("copy").onclick=async()=>{const output=el('result');try{await navigator.clipboard.writeText(output.value);el('msg').textContent="Đã sao chép prompt."}catch(e){output.focus();output.select();el("msg").textContent="Nhấn Ctrl+C hoặc chọn Sao chép trên thiết bị của bạn."}};
+el('action').value='16';render();
+</script></body></html>

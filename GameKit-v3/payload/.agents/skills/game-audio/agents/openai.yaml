@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Audio"
+  short_description: "Mix game sound effects, spatial cues and ambience"
+  default_prompt: "Use $game-audio to fix overlapping effects and verify accessible feedback."

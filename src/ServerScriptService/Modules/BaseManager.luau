@@ -254,7 +254,7 @@ end
 
 function BaseManager.AssignBase(player)
 	local assignedId = 0
-	for i = 1, 6 do
+	for i = 1, 8 do
 		if BaseManager.BaseOwners[i] == nil then
 			BaseManager.BaseOwners[i] = player
 			assignedId = i

@@ -1,0 +1,1 @@
+local c=game.Players:GetPlayers()[1].Character c:PivotTo(CFrame.lookAt(Vector3.new(-104,72,-135),Vector3.new(-108,72,-135))) c.HumanoidRootPart.Anchored=false return true

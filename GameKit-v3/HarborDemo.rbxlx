@@ -1,0 +1,321 @@
+<roblox version="4">
+  <External>null</External>
+  <External>nil</External>
+  <Item class="Workspace" referent="RBX0">
+    <Properties>
+      <string name="Name">Workspace</string>
+    </Properties>
+    <Item class="Part" referent="RBX1">
+      <Properties>
+        <string name="Name">DemoFloor</string>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">true</bool>
+        <Vector3 name="size">
+          <X>90</X>
+          <Y>1</Y>
+          <Z>90</Z>
+        </Vector3>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>-0.5</Y>
+          <Z>0</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+      </Properties>
+    </Item>
+    <Item class="SpawnLocation" referent="RBX2">
+      <Properties>
+        <string name="Name">DemoSpawn</string>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">true</bool>
+        <Vector3 name="size">
+          <X>6</X>
+          <Y>0.4</Y>
+          <Z>6</Z>
+        </Vector3>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>0.2</Y>
+          <Z>6</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <bool name="Neutral">true</bool>
+        <int name="Duration">0</int>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="ServerStorage" referent="RBX3">
+    <Properties>
+      <string name="Name">ServerStorage</string>
+    </Properties>
+    <Item class="Folder" referent="RBX4">
+      <Properties>
+        <string name="Name">GameKitTemplates</string>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="RBX5">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="RBX6">
+      <Properties>
+        <string name="Name">GameKitServer</string>
+      </Properties>
+      <Item class="Script" referent="RBX12">
+        <Properties>
+          <string name="Name">Main</string>
+          <ProtectedString name="Source">local config = require(game:GetService("ReplicatedStorage").GameKitShared.Catalog)
+local Market = require(script.Parent.Market)
+Market.start(config)
+</ProtectedString>
+          <bool name="Disabled">false</bool>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX13">
+        <Properties>
+          <string name="Name">Market</string>
+          <ProtectedString name="Source">local ServerStorage = game:GetService("ServerStorage")
+local PropSpawner = require(script.Parent.PropSpawner)
+local Market = {}
+local owned
+
+function Market.start(config)
+    if owned and owned.Parent then return owned end
+    assert(not workspace:FindFirstChild(config.runtime), "Demo name already in use")
+    local templates = ServerStorage:FindFirstChild("GameKitTemplates")
+    local source = templates and templates:FindFirstChild(config.template)
+    local visual, mode = PropSpawner.create(source, config)
+    local market = Instance.new("Model")
+    market.Name = config.runtime
+    market:SetAttribute("VisualSource", mode)
+    visual.Parent = market
+    -- A simple, independent collision proxy keeps the art interchangeable.
+    local body = Instance.new("Part")
+    body.Name = "CounterCollider"
+    body.Size = Vector3.new(7.9, 3, 4)
+    body.Anchored = true
+    body.Transparency = 1
+    body.CFrame = config.location * CFrame.new(0, 1.5, 0)
+    body.Parent = market
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.Name = config.promptName
+    prompt.ActionText = "Xem mẫu"
+    prompt.ObjectText = config.label
+    prompt.RequiresLineOfSight = false
+    prompt.MaxActivationDistance = config.range
+    prompt.Parent = body
+    owned = market
+    market.Parent = workspace
+    print("[GameKit] VisualSource =", mode)
+    return market
+end
+
+function Market.stop()
+    if owned then owned:Destroy() end
+    owned = nil
+end
+return Market
+</ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX14">
+        <Properties>
+          <string name="Name">PropSpawner</string>
+          <ProtectedString name="Source">-- This module owns static visuals only. The original template stays in ServerStorage.
+local PropSpawner = {}
+
+local function placeholder()
+    local model = Instance.new("Model")
+    local function add(name, size, pos, color)
+        local part = Instance.new("Part")
+        part.Name = name
+        part.Size = size
+        part.Position = pos
+        part.Color = color
+        part.Anchored = true
+        part.Parent = model
+    end
+    local wood = Color3.fromRGB(148, 86, 48)
+    add("Counter", Vector3.new(8, 3, 4), Vector3.new(0, 1.5, 0), Color3.fromRGB(21, 117, 113))
+    add("Trim", Vector3.new(8.2, .22, 4.2), Vector3.new(0, 3, 0), wood)
+    for _, x in ipairs({-3.6, 3.6}) do
+        add("Post", Vector3.new(.3, 4, .3), Vector3.new(x, 5, 0), wood)
+    end
+    for i = -4, 4 do
+        local color = i % 2 == 0 and Color3.fromRGB(219, 78, 57) or Color3.fromRGB(255, 234, 188)
+        add("Awning", Vector3.new(1, .4, 5), Vector3.new(i, 7, 0), color)
+    end
+    return model
+end
+
+local function getVisual(template)
+    if not template then
+        return placeholder(), "Fallback"
+    end
+    assert(template:IsA("Model") or template:IsA("BasePart"), "Use a Model or MeshPart as template")
+    for _, child in ipairs(template:GetDescendants()) do
+        assert(not child:IsA("LuaSourceContainer"), "Use a clean, script-free prop")
+    end
+    local clone = assert(template:Clone(), "Template must allow cloning")
+    if clone:IsA("Model") then
+        return clone, "Imported"
+    end
+    local wrapper = Instance.new("Model")
+    clone.Parent = wrapper
+    return wrapper, "Imported"
+end
+
+function PropSpawner.create(template, config)
+    local visual, mode = getVisual(template)
+    visual.Name = "Visual"
+    assert(visual:FindFirstChildWhichIsA("BasePart", true), "Empty visual template")
+    for _, child in ipairs(visual:GetDescendants()) do
+        if child:IsA("BasePart") then
+            child.Anchored = true
+            child.CanCollide = false
+            child.CanTouch = false
+            child.CanQuery = false
+        end
+    end
+    local target = config.location * CFrame.Angles(0, math.rad(config.yawDegrees), 0)
+    -- Align a static prop by its visible bounds, independent of its imported pivot.
+    visual:PivotTo(target)
+    local _, size = visual:GetBoundingBox()
+    assert(size.X &gt; 0 and config.width &gt; 0, "Invalid width")
+    visual:ScaleTo(visual:GetScale() * config.width / size.X)
+    local bounds, scaled = visual:GetBoundingBox()
+    local bottom = bounds.Position - Vector3.new(0, scaled.Y / 2, 0)
+    visual:PivotTo(visual:GetPivot() + (target.Position - bottom))
+    return visual, mode
+end
+return PropSpawner
+</ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ReplicatedStorage" referent="RBX7">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="RBX8">
+      <Properties>
+        <string name="Name">GameKitShared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="RBX15">
+        <Properties>
+          <string name="Name">Catalog</string>
+          <ProtectedString name="Source">-- Shared presentation configuration. No server secrets or mutable player state.
+return {
+    template = "HarborStall",
+    runtime = "GameKitHarborDemo",
+    location = CFrame.new(0, 0, -8),
+    width = 9,
+    yawDegrees = 0,
+    range = 10,
+    promptName = "GameKitInspectStall",
+    label = "Quầy bến cảng",
+}
+</ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="RBX9">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="RBX10">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="RBX11">
+        <Properties>
+          <string name="Name">GameKitClient</string>
+        </Properties>
+        <Item class="LocalScript" referent="RBX16">
+          <Properties>
+            <string name="Name">Main</string>
+            <ProtectedString name="Source">local shared = game:GetService("ReplicatedStorage"):WaitForChild("GameKitShared")
+local config = require(shared:WaitForChild("Catalog"))
+local view = require(script.Parent:WaitForChild("MarketView"))
+local dispose = view.mount(config)
+script.Destroying:Connect(dispose)
+</ProtectedString>
+            <bool name="Disabled">false</bool>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="RBX17">
+          <Properties>
+            <string name="Name">MarketView</string>
+            <ProtectedString name="Source">-- Local feedback only. This example never awards items or handles purchases.
+local Players = game:GetService("Players")
+local prompts = game:GetService("ProximityPromptService")
+local MarketView = {}
+
+function MarketView.mount(config)
+    local player = Players.LocalPlayer
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "GameKitMarketHint"
+    gui.ResetOnSpawn = false
+    gui.Parent = player:WaitForChild("PlayerGui")
+    local label = Instance.new("TextLabel")
+    label.AnchorPoint = Vector2.new(.5, 0)
+    label.Position = UDim2.fromScale(.5, .06)
+    label.Size = UDim2.new(.88, 0, 0, 64)
+    label.BackgroundColor3 = Color3.fromRGB(14, 65, 63)
+    label.TextColor3 = Color3.fromRGB(255, 240, 202)
+    label.TextSize = 18
+    label.Font = Enum.Font.GothamMedium
+    label.TextWrapped = true
+    label.Visible = false
+    label.Parent = gui
+    local clamp = Instance.new("UISizeConstraint")
+    clamp.MaxSize = Vector2.new(430, 90)
+    clamp.Parent = label
+    Instance.new("UICorner").Parent = label
+    local generation = 0
+    local connection = prompts.PromptTriggered:Connect(function(prompt, who)
+        if who ~= player or prompt.Name ~= config.promptName then return end
+        local market = workspace:FindFirstChild(config.runtime)
+        if not market or not prompt:IsDescendantOf(market) then return end
+        generation = generation + 1
+        local current = generation
+        local imported = market:GetAttribute("VisualSource") == "Imported"
+        label.Text = config.label .. (imported and " • Mô hình đã nhập" or " • Mẫu khối tạm")
+        label.Visible = true
+        task.delay(3, function()
+            if current == generation and gui.Parent then label.Visible = false end
+        end)
+    end)
+    return function()
+        generation = generation + 1
+        connection:Disconnect()
+        gui:Destroy()
+    end
+end
+return MarketView
+</ProtectedString>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

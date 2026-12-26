@@ -164,7 +164,7 @@ Players.PlayerRemoving:Connect(function(player)
 	DataManager.Unload(player)
 end)
 
-for i = 1, 6 do
+for i = 1, 8 do
 	local base = BaseManager.GetBaseById(i)
 	if base then
 		base.ShieldButton.ShieldPrompt.Triggered:Connect(function(player)
@@ -415,7 +415,7 @@ RunService.Heartbeat:Connect(function(dt)
 			end
 		end
 
-		for i = 1, 6 do
+		for i = 1, 8 do
 			local base = BaseManager.GetBaseById(i)
 			if base and base:GetAttribute("ShieldActive") then
 				local rem = math.ceil((base:GetAttribute("ShieldEndsAt") or 0) - now)

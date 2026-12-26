@@ -1,0 +1,579 @@
+<roblox version="4"><Item class="Workspace" referent="RBX6"><Properties><string name="Name">Workspace</string></Properties><Item class="Folder" referent="RBX5"><Properties><string name="Name">StealAFishWorld</string></Properties><Item class="Folder" referent="RBX4"><Properties><string name="Name">Bases</string></Properties><Item class="Model" referent="RBX3"><Properties><string name="Name">Base_1</string></Properties><Item class="Folder" referent="RBX2"><Properties><string name="Name">Floors</string></Properties><Item class="Model" referent="RBX1"><Properties><string name="Name">Floor_0</string></Properties></Item></Item></Item></Item></Item></Item><Item class="ReplicatedStorage" referent="RBX12"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX7"><Properties><string name="Name">FishRemotes</string></Properties></Item><Item class="Folder" referent="RBX11"><Properties><string name="Name">Modules</string></Properties><Item class="Folder" referent="RBX10"><Properties><string name="Name">Config</string></Properties><Item class="ModuleScript" referent="RBX8"><Properties><string name="Name">BaseStyles</string><ProtectedString name="Source"><![CDATA[-- Same palette and geometry in the shop viewport and the authoritative world.
+local Styles={}
+local C=Color3.fromHex
+local V=Vector3.new
+local function style(name,cost,wall,roof,edge,glass,detail)
+ return {name=name,cost=cost,wall=C(wall),roof=C(roof),edge=C(edge),glass=C(glass),detail=detail}
+end
+Styles.list={
+ style("Nhà ven sông",0,"FFF9EB","FFA948","FFE49A","49C7FF","Mái bằng • Bục cá nguyên bản"),
+ style("Bến gỗ",250,"F7D5A2","935035","FFBC55","59D6DD","Tường gỗ • Mái dốc • Bể viền đồng"),
+ style("Vịnh ngọc",1420,"E1FFF8","087977","4CF4DE","33D8FA","Tường ngọc • Mái kép • Bể tròn"),
+ style("Rạn san hô",416000,"FFE6D5","CD385A","FFAB53","5AE6EF","Vòm san hô • Mái tháp • Bể kính"),
+ style("Đài sao",34200000,"B3C5FF","3B3384","C695FF","67F7FF","Tháp pha lê • Mái sao • Bể phát sáng"),
+ style("Hải vương",880000000,"FFF6D6","076591","FFBE32","27EDFE","Điện hoàng kim • Mái vòm • Bể vàng"),
+}
+function Styles.rank(d)
+ local tier=math.clamp(math.floor(tonumber(d.HouseTier) or 1),1,#Styles.list)
+ return tier, math.clamp(math.floor(tonumber(d.HouseLook) or tier),1,tier)
+end
+function Styles.decide(d,op,i,expected)
+ local tier,look=Styles.rank(d)
+ if type(i)~="number" or not Styles.list[i] or expected~=tier then return nil,"Hãy xem lại cấp hiện tại." end
+ if op=="Equip" and i<=tier and i~=look then return 0 end
+ if op~="Buy" or i~=tier+1 then return nil,"Cần mua theo thứ tự." end
+ local cost=Styles.list[i].cost
+ if d.Cash<cost then return nil,"Chưa đủ tiền." end
+ return cost
+end
+function Styles.bonus(tier) return (tier-1)*4, 16-tier end
+local function block(parent,name,cf,size,color,material,shape)
+ local p=Instance.new("Part")
+ p.Name=name
+ p.Anchored=true
+ p.CanCollide=false
+ p.CanTouch=false
+ p.CanQuery=false
+ p.Size=size
+ p.CFrame=cf
+ p.Color=color
+ p.Material=material or Enum.Material.SmoothPlastic
+ if shape then p.Shape=shape end
+ p.Parent=parent
+ return p
+end
+local neon=Enum.Material.Neon
+local metal=Enum.Material.Metal
+local cyl=Enum.PartType.Cylinder
+local turn=CFrame.Angles(0,0,math.pi/2)
+local function tint(p,color)
+ local old=p:GetAttribute("HouseOriginal")
+ if color then
+  if not old then p:SetAttribute("HouseOriginal",p.Color) end
+  p.Color=color
+ elseif old then
+  p.Color=old
+  p:SetAttribute("HouseOriginal",nil)
+ end
+end
+function Styles.paint(deck,i,top)
+ local prev=deck:FindFirstChild("HouseTrim")
+ if prev then prev:Destroy() end
+ local cfg=Styles.list[i]
+ local wall,roof,edge,glass=cfg.wall,cfg.roof,cfg.edge,cfg.glass
+ local colors={Face=wall,Accent=roof,Pillar=edge,Header=roof,Lintel=edge,Bar=edge,Sky=glass,Window=roof,Crown=edge,Roof=roof}
+ local trim=Instance.new("Folder")
+ trim.Name="HouseTrim"
+ local function add(n,cf,sz,c,m,s) return block(trim,n,cf,sz,c,m,s) end
+ for _,p in deck:GetDescendants() do
+  if not p:IsA("BasePart") then continue end
+  local color=colors[p.Name]
+  if p.Parent.Name=="Sun" and p.Size.Magnitude>13 and p.Transparency==0 then
+   color=if p.Size.Y<.2 then roof elseif p.Size.Y<1 then edge else wall
+  end
+  if p.Name:match("^Stand_%d+$") then
+   color=roof
+   if i>1 then
+    local cf=CFrame.new(p.Position)
+    if i==2 then
+     for _,z in {-3.95,3.95} do add("Band",cf*CFrame.new(0,.32,z),V(8.6,.55,.32),edge,metal) end
+    else
+     local h=1.6+(i-3)*.55
+     local tube=add("Glass",cf*CFrame.new(0,.72+h/2,0)*turn,V(h,7.65,7.65),glass,Enum.Material.SmoothPlastic,cyl)
+     tube.Transparency=.81
+     for _,y in {.7,h+.72} do
+      local rim=add("Halo",cf*CFrame.new(0,y,0)*turn,V(.13,7.92,7.92),edge,metal,cyl)
+      if y>1 then rim.Transparency=.91 end
+     end
+     if i>=4 then
+      if i>=5 then add("Light",cf*CFrame.new(0,.31,-4.27),V(5.6,.13,.12),glass,neon) end
+      for _,x in {-3.8,3.8} do add("Clasp",cf*CFrame.new(x,.72+h/2,0),V(.29,h+.22,.34),edge,metal) end
+     end
+    end
+   end
+  elseif p.Name=="Top" and p.Parent.Name:match("^Stand_") then color=glass end
+  if color then tint(p,i>1 and color or nil) end
+  if i>=3 and p.Name=="Face" then
+   local sign=math.sign(p.Position.X)
+   local cf=CFrame.new(p.Position-V(sign*.76,0,0))
+   for _,x in {-4.55,4.55} do add("Column",cf*CFrame.new(0,0,x),V(.62,12,.5),edge,metal) end
+   if i>=4 then
+    for k=-3,3 do
+     local a=math.rad(22.5*k)
+     add("Arch",cf*CFrame.new(0,1.65+4.47*math.cos(a),4.47*math.sin(a))*CFrame.Angles(a,0,0),V(.72,.55,1.86),edge)
+    end
+   end
+  end
+ end
+ if i==1 then trim:Destroy() return end
+ if top and deck:FindFirstChild("Crown") then
+  local cf=CFrame.new(deck.Crown.Position+V(0,.33,0))
+  local rise=2+i*.65
+  for _,s in {-1,1} do
+   local slope=cf*CFrame.new(0,rise/2,s*13)*CFrame.Angles(s*math.atan(rise/26),0,0)
+   add("Eave",slope,V(72,.72,math.sqrt(26^2+rise^2)),roof)
+   if i>=3 then
+    for x=-34,34,8.5 do add("Rib",slope*CFrame.new(x,.42,0),V(.24,.21,26.1),edge) end
+   end
+  end
+  for _,x in {-35.45,35.45} do
+   for _,s in {-1,1} do
+    local gable=add("Gable",cf*CFrame.new(x,rise/2,13*s)*CFrame.Angles(0,if s==1 then math.pi else 0,0),V(.64,rise,26),roof)
+    gable.Shape=Enum.PartType.Wedge
+   end
+   add("Porthole",cf*CFrame.new(x*1.012,rise*.4,0),V(.22,rise*.73,rise*.73),edge,metal,cyl)
+   add("Lens",cf*CFrame.new(x*1.016,rise*.4,0),V(.13,rise*.51,rise*.51),glass,neon,cyl)
+  end
+  add("Ridge",cf*CFrame.new(0,rise,0),V(72.4,1,1),edge,metal)
+  if i>=4 then
+   local function tower(x,z,r)
+    local c=cf*CFrame.new(x,rise*(1-math.abs(z)/26),z)
+    add("Drum",c,V(6,2*r,2*r),glass,nil,cyl).CFrame=c*turn
+    for _,y in {-2.8,2.8} do add("Ring",c*CFrame.new(0,y,0)*turn,V(.7,2*r+.7,2*r+.7),edge,metal,cyl) end
+    for k=0,7 do
+     add("Fin",c*CFrame.Angles(0,k*math.pi/4,0)*CFrame.new(r,0,0),V(.48,5.6,.48),roof)
+    end
+    add("Dome",c*CFrame.new(0,3,0),V(2*r,2*r,2*r),if i==6 then edge else roof,metal,Enum.PartType.Ball)
+    add("Beacon",c*CFrame.new(0,3+r,0),V(1.65,1.65,1.65),glass,neon,Enum.PartType.Ball)
+   end
+   tower(-math.sign(cf.Position.X)*22,0,if i==6 then 8 else 5)
+   if i>=5 then for _,z in {-16,16} do tower(22*math.sign(cf.Position.X),z,4) end end
+  end
+ end
+ trim.Parent=deck
+end
+return Styles
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX9"><Properties><string name="Name">RebirthConfig</string><ProtectedString name="Source"><![CDATA[return {GetBonuses=function() return {ExtraShieldSec=0} end}]]></ProtectedString></Properties></Item></Item></Item></Item><Item class="ServerScriptService" referent="RBX18"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX16"><Properties><string name="Name">Modules</string></Properties><Item class="ModuleScript" referent="RBX13"><Properties><string name="Name">DataManager</string><ProtectedString name="Source"><![CDATA[local d={Cash=1000000000,Rebirths=0} return {Get=function()return d end,Save=function()return true end}]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX14"><Properties><string name="Name">BaseManager</string><ProtectedString name="Source"><![CDATA[return {PlayerBase={},BaseOwners={},GetBaseById=function()end,SyncPlayerTanksToData=function()end}]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX15"><Properties><string name="Name">HouseManager</string><ProtectedString name="Source"><![CDATA[local RS=game:GetService("ReplicatedStorage")
+local Styles=require(RS.Modules.Config:WaitForChild("BaseStyles"))
+local Rebirth=require(RS.Modules.Config.RebirthConfig)
+local Data=require(script.Parent.DataManager)
+local Bases=require(script.Parent.BaseManager)
+local House={}
+local pending,last,failed={},{},{}
+local function apply(base,tier,look)
+ base:SetAttribute("HouseTier",tier)
+ base:SetAttribute("HouseLook",look)
+ local post=base:FindFirstChild("HouseStation")
+ if post then post.Screen.SurfaceGui.Tier.Text="CẤP "..tier end
+ local upper=base:GetAttribute("UnlockedFloors") or 1
+ for _,deck in base.Floors:GetChildren() do
+  Styles.paint(deck,look,deck.Name=="Floor_"..(upper-1))
+ end
+end
+function House.attach(base,d)
+ if not base then return end
+ apply(base,Styles.rank(d))
+end
+function House.release(player,base)
+ pending[player]=nil
+ failed[player]=nil
+ last[player]=nil
+ if base then apply(base,1,1) end
+end
+function House.duration(d)
+ local extra=Styles.bonus(Styles.rank(d))
+ return 60+(Rebirth.GetBonuses(d.Rebirths).ExtraShieldSec or 0)+extra
+end
+function House.cooldown(base)
+ local _,cool=Styles.bonus(base:GetAttribute("HouseTier") or 1)
+ return cool
+end
+local function save(player,d,attempt)
+ if pending[player]~=d or Data.Get(player)~=d then return end
+ local ok,saved=pcall(Data.Save,player)
+ if pending[player]~=d then return end
+ if ok and saved then
+  pending[player]=nil
+ elseif attempt<5 then
+  task.delay(2^attempt,save,player,d,attempt+1)
+ else
+  pending[player]=nil
+  failed[player]=d
+  warn("House save unconfirmed",player.UserId)
+  if player.Parent then RS.FishRemotes.GameEvent:FireClient(player,"Toast","Chưa lưu được căn cứ. Hãy thử lưu lại tại trụ.",{255,160,70}) end
+ end
+end
+local function state(p,d,msg)
+ local tier,look=Styles.rank(d)
+ return {tier=tier,look=look,cash=math.floor(d.Cash),duration=House.duration(d),message=msg,saving=pending[p]~=nil}
+end
+function House.handle(p,op,i,expected,oldLook)
+ local now=os.clock()
+ if last[p] and now-last[p]<.15 then return nil end
+ last[p]=now
+ local d=Data.Get(p)
+ local base=Bases.PlayerBase[p]
+ local char=p.Character
+ local root=char and char:FindFirstChild("HumanoidRootPart")
+ local hum=char and char:FindFirstChildOfClass("Humanoid")
+ if not d or not base or base:GetAttribute("OwnerUserId")~=p.UserId or not root or not hum or hum.Health<=0 then return nil end
+ local post=base:FindFirstChild("HouseStation")
+ if not post or (root.Position-post.Screen.Position).Magnitude>post.Screen.UpgradeHouse.MaxActivationDistance+.5 then return nil end
+ if failed[p]==d then
+  failed[p]=nil
+  pending[p]=d
+  task.spawn(save,p,d,1)
+  return state(p,d,"Đang thử lưu lại.")
+ end
+ if op=="State" then return state(p,d) end
+ if pending[p] then return state(p,d,"Đang lưu, vui lòng chờ.") end
+ local _,look=Styles.rank(d)
+ if oldLook~=look then return state(p,d,"Kiểu nhà đã đổi.") end
+ local cost,why=Styles.decide(d,op,i,expected)
+ if not cost then return state(p,d,why) end
+ Bases.SyncPlayerTanksToData(p)
+ d.Cash-=cost
+ if op=="Buy" then d.HouseTier=i end
+ d.HouseLook=i
+ pending[p]=d
+ task.spawn(save,p,d,1)
+ House.attach(base,d)
+ local cash=p:FindFirstChild("leaderstats") and p.leaderstats:FindFirstChild("Cash")
+ if cash then cash.Value=math.floor(d.Cash) end
+ return state(p,d,if cost>0 then "Đã mua và trang bị!" else "Đã đổi kiểu nhà!")
+end
+function House.start()
+ for i=1,8 do
+  local base=Bases.GetBaseById(i)
+  if base then
+   base:GetAttributeChangedSignal("UnlockedFloors"):Connect(function()
+    local player=Bases.BaseOwners[i]
+    local d=player and Data.Get(player)
+    if d then task.defer(function()
+     if Bases.PlayerBase[player]==base and Data.Get(player)==d then House.attach(base,d) end
+    end) end
+   end)
+  end
+ end
+ local remote=Instance.new("RemoteFunction")
+ remote.Name="HouseAction"
+ remote.OnServerInvoke=House.handle
+ remote.Parent=RS.FishRemotes
+end
+return House
+]]></ProtectedString></Properties></Item></Item><Item class="Script" referent="RBX17"><Properties><string name="Name">QA</string><ProtectedString name="Source"><![CDATA[local rs=game.ReplicatedStorage
+local b=workspace.StealAFishWorld.Bases.Base_1
+local deck=b.Floors.Floor_0
+local t=game.HttpService:JSONDecode([==[[["Part","Sun",[-133.5500030517578,6.920000076293945,-153.0500030517578,1,0,0,0,1,0,0,0,1],[1.350000023841858,0.3799999952316284,14.899999618530274],"fff9eb","Plastic","Block",0],["Part","Sun",[-64.80000305175781,9,-110.63999938964844,1,0,0,0,1,0,0,0,1],[1.100000023841858,16,1.100000023841858],"a9572b","Plastic","Block",0],["Part","Sun",[-98.75,5.800000190734863,-109.88600158691406,1,0,0,0,1,0,0,0,1],[70.30000305175781,2.200000047683716,0.699999988079071],"ffe49a","Plastic","Block",0],["Part","Sun",[-133.5500030517578,2.8499999046325685,-153.0500030517578,1,0,0,0,1,0,0,0,1],[1.1100000143051148,3.700000047683716,14.899999618530274],"fff9eb","Plastic","Block",0],["Part","Sun",[-133.4199981689453,9.800000190734864,-111.80000305175781,1,0,0,0,1,0,0,0,1],[1,6,1],"fff9eb","Plastic","Block",0],["Part","Sun",[-102,1.459999918937683,-126.8499984741211,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.6899999976158142,4.650000095367432,4.650000095367432],"194363","SmoothPlastic","Cylinder",0],["Part","Sun",[-98.75,15,-109.88600158691406,1,0,0,0,1,0,0,0,1],[70.30000305175781,4.5,0.699999988079071],"ffe49a","Plastic","Block",0],["Part","Sun",[-66,9.800000190734864,-109.88600158691406,1,0,0,0,1,0,0,0,1],[1,6,1],"fff9eb","Plastic","Block",0],["Part","Sun",[-98.75,6.920000076293945,-109.88600158691406,1,0,0,0,1,0,0,0,1],[70.30000305175781,0.3799999952316284,1],"fff9eb","Plastic","Block",0],["Part","Sun",[-133.5500030517578,5.800000190734863,-153.0500030517578,1,0,0,0,1,0,0,0,1],[1.0499999523162842,2.200000047683716,14.899999618530274],"ffe49a","Plastic","Block",0],["Part","Sun",[-133.4199981689453,15,-135,1,0,0,0,1,0,0,0,1],[0.699999988079071,4.5,51.040000915527347],"ffe49a","Plastic","Block",0],["Part","Sun",[-131.5,9.800000190734864,-109.88600158691406,1,0,0,0,1,0,0,0,1],[1,6,1],"fff9eb","Plastic","Block",0],["Part","Sun",[-98.75,12.779999732971192,-109.88600158691406,1,0,0,0,1,0,0,0,1],[70.30000305175781,0.3799999952316284,1],"fff9eb","Plastic","Block",0],["Part","Sun",[-98.75,2.8499999046325685,-160.11399841308595,1,0,0,0,1,0,0,0,1],[70.30000305175781,3.700000047683716,0.7599999904632568],"fff9eb","Plastic","Block",0],["Part","Sun",[-90,1.459999918937683,-126.8499984741211,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.6899999976158142,4.650000095367432,4.650000095367432],"194363","SmoothPlastic","Cylinder",0],["Part","Sun",[-132.60000610351563,9.399999618530274,-120.55000305175781,1,0,0,0,1,0,0,0,1],[0.550000011920929,6.800000190734863,16.399999618530275],"405577","Plastic","Block",0],["Part","Sun",[-98.75,15,-160.11399841308595,1,0,0,0,1,0,0,0,1],[70.30000305175781,4.5,0.699999988079071],"ffe49a","Plastic","Block",0],["Part","Sun",[-132.1999969482422,9.399999618530274,-120.55000305175781,1,0,0,0,1,0,0,0,1],[0.2199999988079071,6.099999904632568,15.600000381469727],"172c49","Plastic","Block",0],["Part","Sun",[-133.4199981689453,12.779999732971192,-135,1,0,0,0,1,0,0,0,1],[1,0.3799999952316284,51.040000915527347],"fff9eb","Plastic","Block",0],["Part","Sun",[-114,1.459999918937683,-143.14999389648438,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.6899999976158142,4.650000095367432,4.650000095367432],"194363","SmoothPlastic","Cylinder",0],["Part","Sun",[-132.6999969482422,9,-110.63999938964844,1,0,0,0,1,0,0,0,1],[1.100000023841858,16,1.100000023841858],"a9572b","Plastic","Block",0],["Part","Sun",[-133.4199981689453,9.800000190734864,-158.1999969482422,1,0,0,0,1,0,0,0,1],[1,6,1],"fff9eb","Plastic","Block",0],["Part","Sun",[-98.75,5.800000190734863,-160.11399841308595,1,0,0,0,1,0,0,0,1],[70.30000305175781,2.200000047683716,0.699999988079071],"ffe49a","Plastic","Block",0],["Part","Sun",[-78,1.459999918937683,-126.8499984741211,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.6899999976158142,4.650000095367432,4.650000095367432],"194363","SmoothPlastic","Cylinder",0],["Part","Sun",[-98.75,6.920000076293945,-160.11399841308595,1,0,0,0,1,0,0,0,1],[70.30000305175781,0.3799999952316284,1],"fff9eb","Plastic","Block",0],["Part","Sun",[-96,1.065000057220459,-119.33999633789063,1,0,0,0,1,0,0,0,1],[48,0.12999999523162843,16.93600082397461],"ff5353","Plastic","Block",0],["Part","Sun",[-127.80000305175781,1.149999976158142,-120.55000305175781,1,0,0,0,1,0,0,0,1],[6.599999904632568,0.30000001192092898,21],"a6b5ce","Plastic","Block",0],["Part","Sun",[-78,1.459999918937683,-143.14999389648438,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.6899999976158142,4.650000095367432,4.650000095367432],"194363","SmoothPlastic","Cylinder",0],["Part","Sun",[-114,1.459999918937683,-126.8499984741211,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.6899999976158142,4.650000095367432,4.650000095367432],"194363","SmoothPlastic","Cylinder",0],["Part","Sun",[-133.5500030517578,2.8499999046325685,-120.55000305175781,1,0,0,0,1,0,0,0,1],[1.1100000143051148,3.700000047683716,22.100000381469728],"fff9eb","Plastic","Block",0],["Part","Sun",[-96,1.065000057220459,-150.66000366210938,1,0,0,0,1,0,0,0,1],[48,0.12999999523162843,16.93600082397461],"ff5353","Plastic","Block",0],["Part","Sun",[-102,1.459999918937683,-143.14999389648438,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.6899999976158142,4.650000095367432,4.650000095367432],"194363","SmoothPlastic","Cylinder",0],["Part","Sun",[-98.75,2.8499999046325685,-109.88600158691406,1,0,0,0,1,0,0,0,1],[70.30000305175781,3.700000047683716,0.7599999904632568],"fff9eb","Plastic","Block",0],["Part","Sun",[-64.80000305175781,9,-159.36000061035157,1,0,0,0,1,0,0,0,1],[1.100000023841858,16,1.100000023841858],"a9572b","Plastic","Block",0],["Part","Sun",[-131.5,9.800000190734864,-160.11399841308595,1,0,0,0,1,0,0,0,1],[1,6,1],"fff9eb","Plastic","Block",0],["Part","Sun",[-132.6999969482422,9,-159.36000061035157,1,0,0,0,1,0,0,0,1],[1.100000023841858,16,1.100000023841858],"a9572b","Plastic","Block",0],["Part","Sun",[-98.75,12.779999732971192,-160.11399841308595,1,0,0,0,1,0,0,0,1],[70.30000305175781,0.3799999952316284,1],"fff9eb","Plastic","Block",0],["Part","Sun",[-90,1.459999918937683,-143.14999389648438,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.6899999976158142,4.650000095367432,4.650000095367432],"194363","SmoothPlastic","Cylinder",0],["Part","Sun",[-133.5500030517578,6.920000076293945,-120.55000305175781,1,0,0,0,1,0,0,0,1],[1.350000023841858,0.3799999952316284,22.100000381469728],"fff9eb","Plastic","Block",0],["Part","Sun",[-133.5500030517578,5.800000190734863,-120.55000305175781,1,0,0,0,1,0,0,0,1],[1.0499999523162842,2.200000047683716,22.100000381469728],"ffe49a","Plastic","Block",0],["Part","Sun",[-66,9.800000190734864,-160.11399841308595,1,0,0,0,1,0,0,0,1],[1,6,1],"fff9eb","Plastic","Block",0],["Crown","HousePreview",[-98.75,17.899999618530275,-135,1,0,0,0,1,0,0,0,1],[71.5,0.550000011920929,52.20000076293945],"27bcff","Plastic","Block",0],["Stand_4","HousePreview",[-114,1.4300000667572022,-151.239990234375,1,0,0,0,1,0,0,0,1],[8.699999809265137,0.6000000238418579,8.5],"fff9eb","Plastic","Block",0],["Top","Stand_4",[-114,1.9800000190734864,-151.239990234375,1,0,0,0,1,0,0,0,1],[7.949999809265137,0.2199999988079071,7.800000190734863],"ffda70","Plastic","Block",0],["Rim","Stand_4",[-114,1.7599999904632569,-151.239990234375,1,0,0,0,1,0,0,0,1],[8.300000190734864,0.2199999988079071,8.149999618530274],"ffbf48","Neon","Block",0],["Roof","HousePreview",[-98.75,17.549999237060548,-135,1,0,0,0,1,0,0,0,1],[70.30000305175781,0.6499999761581421,51.040000915527347],"e48b42","Plastic","Block",0],["Up","HousePreview",[-127.80000305175781,1.440000057220459,-127.3499984741211,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.5600000023841858,4.900000095367432,4.900000095367432],"14243b","Metal","Cylinder",0],["GlowRim","Up",[-127.80000305175781,1.6400001049041749,-127.3499984741211,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.18000000715255738,5.099999904632568,5.099999904632568],"48bfff","Neon","Cylinder",0.11999999731779099],["BaseTrim","Up",[-127.80000305175781,1.28000009059906,-127.3499984741211,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.25999999046325686,5.5,5.5],"2a4160","Metal","Cylinder",0],["CoreDisc","Up",[-127.80000305175781,1.6400001049041749,-127.3499984741211,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.25,4.199999809265137,4.199999809265137],"0b2340","Glass","Cylinder",0.05000000074505806],["Stand_6","HousePreview",[-90,1.4300000667572022,-118.76000213623047,1,0,0,0,1,0,0,0,1],[8.699999809265137,0.6000000238418579,8.5],"fff9eb","Plastic","Block",0],["Top","Stand_6",[-90,1.9800000190734864,-118.76000213623047,1,0,0,0,1,0,0,0,1],[7.949999809265137,0.2199999988079071,7.800000190734863],"ffda70","Plastic","Block",0],["Rim","Stand_6",[-90,1.7599999904632569,-118.76000213623047,1,0,0,0,1,0,0,0,1],[8.300000190734864,0.2199999988079071,8.149999618530274],"ffbf48","Neon","Block",0],["Face","HousePreview",[-64.13999938964844,7,-115.27999877929688,1,0,0,0,1,0,0,0,1],[1,12,11.600000381469727],"ffe49a","Plastic","Block",0],["Stand_5","HousePreview",[-78,1.4300000667572022,-118.76000213623047,1,0,0,0,1,0,0,0,1],[8.699999809265137,0.6000000238418579,8.5],"fff9eb","Plastic","Block",0],["Top","Stand_5",[-78,1.9800000190734864,-118.76000213623047,1,0,0,0,1,0,0,0,1],[7.949999809265137,0.2199999988079071,7.800000190734863],"ffda70","Plastic","Block",0],["Rim","Stand_5",[-78,1.7599999904632569,-118.76000213623047,1,0,0,0,1,0,0,0,1],[8.300000190734864,0.2199999988079071,8.149999618530274],"ffbf48","Neon","Block",0],["Stand_3","HousePreview",[-102,1.4300000667572022,-151.239990234375,1,0,0,0,1,0,0,0,1],[8.699999809265137,0.6000000238418579,8.5],"fff9eb","Plastic","Block",0],["Top","Stand_3",[-102,1.9800000190734864,-151.239990234375,1,0,0,0,1,0,0,0,1],[7.949999809265137,0.2199999988079071,7.800000190734863],"ffda70","Plastic","Block",0],["Rim","Stand_3",[-102,1.7599999904632569,-151.239990234375,1,0,0,0,1,0,0,0,1],[8.300000190734864,0.2199999988079071,8.149999618530274],"ffbf48","Neon","Block",0],["Stand_1","HousePreview",[-78,1.4300000667572022,-151.239990234375,1,0,0,0,1,0,0,0,1],[8.699999809265137,0.6000000238418579,8.5],"fff9eb","Plastic","Block",0],["Top","Stand_1",[-78,1.9800000190734864,-151.239990234375,1,0,0,0,1,0,0,0,1],[7.949999809265137,0.2199999988079071,7.800000190734863],"ffda70","Plastic","Block",0],["Rim","Stand_1",[-78,1.7599999904632569,-151.239990234375,1,0,0,0,1,0,0,0,1],[8.300000190734864,0.2199999988079071,8.149999618530274],"ffbf48","Neon","Block",0],["Face","HousePreview",[-64.13999938964844,7,-154.72000122070313,1,0,0,0,1,0,0,0,1],[1,12,11.600000381469727],"ffe49a","Plastic","Block",0],["Sky","HousePreview",[-63.144004821777347,9,-154.72000122070313,1,0,0,0,1,0,0,0,1],[0.2199999988079071,5.599999904632568,5.599999904632568],"8be4ff","Plastic","Block",0],["Stand_2","HousePreview",[-90,1.4300000667572022,-151.239990234375,1,0,0,0,1,0,0,0,1],[8.699999809265137,0.6000000238418579,8.5],"fff9eb","Plastic","Block",0],["Rim","Stand_2",[-90,1.7599999904632569,-151.239990234375,1,0,0,0,1,0,0,0,1],[8.300000190734864,0.2199999988079071,8.149999618530274],"ffbf48","Neon","Block",0],["Top","Stand_2",[-90,1.9800000190734864,-151.239990234375,1,0,0,0,1,0,0,0,1],[7.949999809265137,0.2199999988079071,7.800000190734863],"ffda70","Plastic","Block",0],["Accent","HousePreview",[-64.13999938964844,2.799999952316284,-154.72000122070313,1,0,0,0,1,0,0,0,1],[1.2999999523162842,3.5999999046325685,11.600000381469727],"27bcff","Plastic","Block",0],["Stand_7","HousePreview",[-102,1.4300000667572022,-118.76000213623047,1,0,0,0,1,0,0,0,1],[8.699999809265137,0.6000000238418579,8.5],"fff9eb","Plastic","Block",0],["Top","Stand_7",[-102,1.9800000190734864,-118.76000213623047,1,0,0,0,1,0,0,0,1],[7.949999809265137,0.2199999988079071,7.800000190734863],"ffda70","Plastic","Block",0],["Rim","Stand_7",[-102,1.7599999904632569,-118.76000213623047,1,0,0,0,1,0,0,0,1],[8.300000190734864,0.2199999988079071,8.149999618530274],"ffbf48","Neon","Block",0],["Stand_8","HousePreview",[-114,1.4300000667572022,-118.76000213623047,1,0,0,0,1,0,0,0,1],[8.699999809265137,0.6000000238418579,8.5],"fff9eb","Plastic","Block",0],["Rim","Stand_8",[-114,1.7599999904632569,-118.76000213623047,1,0,0,0,1,0,0,0,1],[8.300000190734864,0.2199999988079071,8.149999618530274],"ffbf48","Neon","Block",0],["Top","Stand_8",[-114,1.9800000190734864,-118.76000213623047,1,0,0,0,1,0,0,0,1],[7.949999809265137,0.2199999988079071,7.800000190734863],"ffda70","Plastic","Block",0],["Window","HousePreview",[-63.44400405883789,9,-115.27999877929688,1,0,0,0,1,0,0,0,1],[0.3499999940395355,6.800000190734863,6.800000190734863],"27bcff","Plastic","Block",0],["Accent","HousePreview",[-64.13999938964844,2.799999952316284,-115.27999877929688,1,0,0,0,1,0,0,0,1],[1.2999999523162842,3.5999999046325685,11.600000381469727],"27bcff","Plastic","Block",0],["Sky","HousePreview",[-63.144004821777347,9,-115.27999877929688,1,0,0,0,1,0,0,0,1],[0.2199999988079071,5.599999904632568,5.599999904632568],"8be4ff","Plastic","Block",0],["Window","HousePreview",[-63.44400405883789,9,-154.72000122070313,1,0,0,0,1,0,0,0,1],[0.3499999940395355,6.800000190734863,6.800000190734863],"27bcff","Plastic","Block",0],["Bar","HousePreview",[-62.928001403808597,9,-154.72000122070313,1,0,0,0,1,0,0,0,1],[0.11999999731779099,5.800000190734863,0.3199999928474426],"fff0c9","Plastic","Block",0],["Pillar","HousePreview",[-64.13999938964844,8,-121.08000183105469,1,0,0,0,1,0,0,0,1],[1.600000023841858,14,0.8600000143051148],"a9572b","Plastic","Block",0],["Pillar","HousePreview",[-64.13999938964844,8,-148.9199981689453,1,0,0,0,1,0,0,0,1],[1.600000023841858,14,0.8600000143051148],"a9572b","Plastic","Block",0],["Down","HousePreview",[-127.80000305175781,1.440000057220459,-113.75,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.5600000023841858,4.900000095367432,4.900000095367432],"14243b","Metal","Cylinder",1],["GlowRim","Down",[-127.80000305175781,1.6400001049041749,-113.75,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.18000000715255738,5.099999904632568,5.099999904632568],"ffb840","Neon","Cylinder",0.11999999731779099],["BaseTrim","Down",[-127.80000305175781,1.28000009059906,-113.75,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.25999999046325686,5.5,5.5],"2a4160","Metal","Cylinder",0],["CoreDisc","Down",[-127.80000305175781,1.6400001049041749,-113.75,-4.371138828673793e-8,-1,0,1,-4.371138828673793e-8,0,0,0,1],[0.25,4.199999809265137,4.199999809265137],"0b2340","Glass","Cylinder",0.05000000074505806],["Bar","HousePreview",[-62.928001403808597,9,-115.27999877929688,1,0,0,0,1,0,0,0,1],[0.11999999731779099,5.800000190734863,0.3199999928474426],"fff0c9","Plastic","Block",0],["Lintel","HousePreview",[-63.480003356933597,13.100000381469727,-135,1,0,0,0,1,0,0,0,1],[1.2000000476837159,0.5199999809265137,51.040000915527347],"a9572b","Plastic","Block",0],["Header","HousePreview",[-64.08000183105469,15,-135,1,0,0,0,1,0,0,0,1],[1,4,51.040000915527347],"27bcff","Plastic","Block",0],["Floor","HousePreview",[-98.75,0.4000000059604645,-135,1,0,0,0,1,0,0,0,1],[70.30000305175781,1.2000000476837159,51.040000915527347],"e48b42","Plastic","Block",0]]]==])
+local sun=Instance.new("Folder",deck) sun.Name="Sun"
+for _,o in t do
+ local p=Instance.new("Part")
+ p.Name=o[1] p.Anchored=true p.Size=Vector3.new(unpack(o[4])) p.CFrame=CFrame.new(unpack(o[3]))
+ p.Color=Color3.fromHex(o[5]) p.Material=Enum.Material[o[6]] p.Shape=Enum.PartType[o[7]] p.Transparency=o[8]
+ p.Parent=if p.Name=="Floor" then b elseif o[2]=="HousePreview" then deck else deck:FindFirstChild(o[2]) or deck
+end
+local ground=Instance.new("Part",workspace)
+ground.Anchored=true ground.Size=Vector3.new(400,1,400) ground.Position=Vector3.new(-70,.12,-135) ground.Color=Color3.fromHex("60CE92")
+local function preview()
+local rs=game.ReplicatedStorage
+assert(not rs:FindFirstChild("HousePreview"))
+local original=workspace.StealAFishWorld.Bases.Base_1.Floors.Floor_0
+local deck=Instance.new("Model")
+deck.Name="HousePreview"
+local function copy(src,dst)
+ for _,x in src:GetChildren() do
+  if x:IsA("BasePart") or x.Name=="Sun" then
+   local part
+   if x:IsA("BasePart") then
+    part=x:Clone()
+    part:ClearAllChildren()
+    part.CanCollide=false
+    part.CanTouch=false
+    part.CanQuery=false
+   else
+    part=Instance.new("Folder")
+    part.Name=x.Name
+   end
+   copy(x,part)
+   part.Parent=dst
+  end
+ end
+end
+copy(original,deck)
+local floor=workspace.StealAFishWorld.Bases.Base_1.Floor:Clone()
+floor:ClearAllChildren()
+floor.Parent=deck
+deck.Parent=rs
+return #deck:GetDescendants()
+
+end
+preview()
+local function posts()
+-- Edit installer. Idempotent, no changes to existing architecture.
+local C=Color3.fromHex
+local V=Vector3.new
+local count=0
+for _,b in workspace.StealAFishWorld.Bases:GetChildren() do
+ if b:FindFirstChild("HouseStation") then continue end
+ local sign=math.sign(b.Floor.Position.X)
+ local wall
+ for _,f in b.Floors.Floor_0:GetChildren() do
+  if f.Name=="Face" and math.sign(f.Position.Z-b.Floor.Position.Z)==sign then wall=f end
+ end
+ assert(wall,b.Name)
+ local p=V(wall.Position.X-sign*2.85,.62,wall.Position.Z)
+ local cf=CFrame.lookAt(p,p-V(sign,0,0))
+ local model=Instance.new("Model")
+ model.ModelStreamingMode=Enum.ModelStreamingMode.Atomic
+ model.Name="HouseStation"
+ model:SetAttribute("BaseStudioV1",true)
+ local function part(name,x,y,z,w,h,d,col,angle,lit)
+  local a=Instance.new("Part")
+  a.Name=name
+  a.Anchored=true
+  a.CanCollide=false a.CanTouch=false a.CanQuery=false
+  a.Material=if lit then Enum.Material.Neon else Enum.Material.SmoothPlastic
+  a.Size=V(w,h,d)
+  a.Color=C(col)
+  a.CFrame=cf*CFrame.new(x,y,z)*CFrame.Angles(0,0,math.rad(angle or 0))
+  a.Parent=model
+  return a
+ end
+ local ink,gold,ice,blue="102549","FFB42C","59FCFF","0872AA"
+ part("Foot",0,.24,0,4.7,.48,3.85,ink)
+ part("Stripe",0,.55,0,4.35,.16,3.48,gold)
+ part("Plinth",0,.84,0,4,.5,3.2,blue)
+ part("Post",0,2.08,0,2.48,2.2,1.95,ink)
+ for _,s in {-1,1} do
+  part("Rail",s*1.26,2.02,0,.24,2.14,2,gold)
+  part("Chevron",s*.36,2.02,-1.04,.94,.24,.15,ice,-s*32,true)
+  part("Chevron",s*.36,1.54,-1.04,.94,.24,.15,ice,-s*32,true)
+ end
+ part("Console",0,4.03,0,4.25,2.86,2.2,ink)
+ part("Lip",0,2.7,0,4.52,.26,2.48,gold)
+ part("Frame",0,4.04,-1.12,3.91,2.32,.14,ice)
+ local screen=part("Screen",0,4.04,-1.24,3.7,2.1,.15,"083059")
+ for _,s in {-1,1} do
+  part("Roof",s*1.14,5.95,0,2.86,.48,2.82,blue,-s*27)
+  part("Fascia",s*1.14,5.95,-1.44,2.86,.25,.18,gold,-s*27)
+ end
+ part("Jewel",0,6.65,0,.68,.68,.68,ice,45,true)
+ local gui=Instance.new("SurfaceGui")
+ gui.Face=Enum.NormalId.Front
+ gui.SizingMode=Enum.SurfaceGuiSizingMode.FixedSize
+ gui.CanvasSize=Vector2.new(370,210)
+ gui.LightInfluence=0
+ gui.Parent=screen
+ local function label(n,str,y,sz,c)
+  local l=Instance.new("TextLabel")
+  l.Name=n l.Text=str l.Font=Enum.Font.GothamBlack l.TextColor3=C(c)
+  l.TextSize=sz l.BackgroundTransparency=1 l.Size=UDim2.new(1,0,0,74)
+  l.Position=UDim2.fromOffset(0,y) l.Parent=gui
+ end
+ label("Title","NÂNG CẤP",4,53,"FFFFFF")
+ label("Home","CĂN CỨ",69,58,"FFCF49")
+ label("Tier","CẤP 1",138,40,ice)
+ local prompt=Instance.new("ProximityPrompt")
+ prompt.Name="UpgradeHouse"
+ prompt.ActionText="Nâng cấp"
+ prompt.ObjectText="Căn cứ"
+ prompt.RequiresLineOfSight=false
+ prompt.MaxActivationDistance=9
+ prompt.KeyboardKeyCode=Enum.KeyCode.E
+ prompt.Enabled=false
+ prompt.Parent=screen
+ model.PrimaryPart=screen
+ model.Parent=b
+ count+=1
+end
+return count
+
+end
+posts()
+local bases=require(script.Parent.Modules.BaseManager)
+local dm=require(script.Parent.Modules.DataManager)
+local house=require(script.Parent.Modules.HouseManager)
+house.start()
+local function join(p)
+ bases.PlayerBase[p]=b b:SetAttribute("OwnerUserId",p.UserId)
+ local ls=Instance.new("Folder",p) ls.Name="leaderstats"
+ local cash=Instance.new("IntValue",ls) cash.Name="Cash" cash.Value=dm.Get(p).Cash
+ house.attach(b,dm.Get(p))
+ local function spawnChar(ch)
+  local root=ch:WaitForChild("HumanoidRootPart",5)
+  if not root then return end
+  task.wait(.45) root.Anchored=true
+  ch:PivotTo(CFrame.lookAt(Vector3.new(-54,4,-154.72),Vector3.new(-61,4,-154.72)))
+ end
+ p.CharacterAdded:Connect(spawnChar)
+ if p.Character then spawnChar(p.Character) end
+end
+game.Players.PlayerAdded:Connect(join)
+for _,p in game.Players:GetPlayers() do join(p) end]]></ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="RBX21"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX20"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX19"><Properties><string name="Name">HouseShop</string><ProtectedString name="Source"><![CDATA[local RS=game:GetService("ReplicatedStorage")
+local player=game.Players.LocalPlayer
+local Styles=require(RS:WaitForChild("Modules"):WaitForChild("Config"):WaitForChild("BaseStyles"))
+local remote=RS:WaitForChild("FishRemotes"):WaitForChild("HouseAction")
+local template=RS:WaitForChild("HousePreview")
+local C=Color3.fromHex
+local white,ice,gold,navy=C("FFFFFF"),C("89F7FF"),C("FFDA62"),C("041C38")
+local function make(class,parent,props)
+ local o=Instance.new(class)
+ for k,v in props do o[k]=v end
+ o.Parent=parent
+ return o
+end
+local function box(class,parent,name,x,y,w,h,color,r,alpha)
+ local o=make(class,parent,{Name=name,Position=UDim2.fromScale(x,y),Size=UDim2.fromScale(w,h),BackgroundColor3=color or navy,BackgroundTransparency=alpha or 0,BorderSizePixel=0})
+ if r then make("UICorner",o,{CornerRadius=UDim.new(r,0)}) end
+ if o:IsA("TextButton") then o.Text="" end
+ return o
+end
+local function stroke(o,c,w)
+ return make("UIStroke",o,{Color=c,Thickness=w,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+end
+local function text(parent,str,x,y,w,h,col,left)
+ local o=box("TextLabel",parent,"Caption",x,y,w,h,nil,nil,1)
+ o.Text=str o.TextScaled=true o.TextColor3=col or white o.Font=Enum.Font.GothamBlack
+ if left then o.TextXAlignment=Enum.TextXAlignment.Left end
+ return o
+end
+local function money(n)
+ local a=tostring(math.floor(n)):reverse():gsub("(%d%d%d)","%1."):reverse():gsub("^%.","")
+ return "$"..a
+end
+local gui=make("ScreenGui",player:WaitForChild("PlayerGui"),{Name="HouseShop",DisplayOrder=47,ResetOnSpawn=false,Enabled=false,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
+local dim=box("TextButton",gui,"Dim",0,0,1,1,navy,nil,.32)
+local root=box("ImageLabel",gui,"Lagoon",.5,.5,.95,.94,C("076C9E"),.043)
+root.AnchorPoint=Vector2.new(.5,.5)
+root.Image="rbxassetid://139363576771505"
+root.ScaleType=Enum.ScaleType.Crop
+root.Active=true
+stroke(root,ice,2)
+make("UISizeConstraint",root,{MaxSize=Vector2.new(960,570)})
+make("UIAspectRatioConstraint",root,{AspectRatio=1.72})
+local head=box("Frame",root,"Heading",.019,.035,.434,.111,navy,.25,.08)
+text(head,"NÂNG CẤP CĂN CỨ",.037,.15,.926,.69,gold)
+local stage=box("Frame",root,"Stage",.022,.435,.427,.526,navy,.07,.08)
+stroke(stage,ice,1.5)
+local viewport=box("ViewportFrame",stage,"Preview",0,.035,1,.78,nil,nil,1)
+viewport.Ambient=C("DDDEED")
+viewport.LightColor=white
+viewport.LightDirection=Vector3.new(-1,-1,-.35)
+local cam=make("Camera",viewport,{FieldOfView=34})
+viewport.CurrentCamera=cam
+local detail=text(stage,"",.04,.822,.92,.108,ice)
+local sheet=box("Frame",root,"Shop",.47,.02,.517,.96,navy,.05,.035)
+local wallet=text(sheet,"",.048,.032,.74,.055,gold,true)
+local close=box("TextButton",sheet,"Close",.868,.022,.1,.084,C("DD404E"),.38)
+text(close,"×",0,0,1,.92)
+local choices={}
+local state,selected,busy,active,model
+local session=0
+local function hide()
+ session+=1 gui.Enabled=false active=nil busy=false
+ if model then model:Destroy() model=nil end
+end
+close.Activated:Connect(hide)
+dim.Activated:Connect(hide)
+local function preview()
+ if model then model:Destroy() end
+ model=template:Clone()
+ Styles.paint(model,selected,true)
+ local pos=model.Crown.Position-Vector3.new(0,if selected>=4 then 2 else 5,0)
+ cam.CFrame=CFrame.lookAt(pos+Vector3.new(108,36,62),pos)
+ model.Parent=viewport
+end
+local stats=text(sheet,"",.04,.691,.92,.052,ice)
+local hint=text(sheet,"",.05,.76,.9,.046,white)
+local buy=box("TextButton",sheet,"Purchase",.048,.838,.904,.123,C("F3B21C"),.26)
+local action=text(buy,"",.03,.19,.94,.62,navy)
+local function render(rebuild)
+ wallet.Text="SỐ DƯ   "..money(state.cash)
+ local tier=state.tier
+ for i,row in choices do
+  local cfg=Styles.list[i]
+  row.btn.BackgroundColor3=if i==selected then C("106D97") else C("103656")
+  row.stroke.Transparency=if i==selected then 0 else 1
+  row.price.Text=if i==state.look then "ĐANG DÙNG" elseif i<=tier then "ĐÃ MUA" else money(cfg.cost)
+  row.price.TextColor3=if i<=tier then ice elseif i==tier+1 then gold else C("B8C7DC")
+ end
+ local cfg=Styles.list[selected]
+ local extra,cool=Styles.bonus(math.max(tier,selected))
+ local current=Styles.bonus(tier)
+ local duration=if extra==current then tostring(state.duration) else state.duration.." → "..(state.duration+extra-current)
+ stats.Text="Khiên "..duration.." giây    •    Hồi "..cool.." giây"
+ detail.Text=cfg.detail
+ local ready=false
+ local label
+ if selected==state.look then label="ĐANG SỬ DỤNG"
+ elseif selected<=tier then label="DÙNG KIỂU NHÀ NÀY" ready=true
+ elseif selected>tier+1 then label="CẦN MUA CẤP "..(selected-1)
+ elseif state.cash<cfg.cost then label="CÒN THIẾU "..money(cfg.cost-state.cash)
+ else label="MUA  •  "..money(cfg.cost) ready=true end
+ hint.Text=state.message or (selected<=tier and "Đổi kiểu nhà vẫn giữ quyền lợi cấp "..tier or "Áp dụng từ lần bật khiên tiếp theo")
+ action.Text=if busy then "ĐANG XỬ LÝ…" else label
+ buy.Interactable=ready and not busy
+ buy.BackgroundColor3=if ready then (if selected<=tier then ice else gold) else C("385470")
+ action.TextColor3=if ready then navy else white
+ if rebuild then preview() end
+end
+for i,cfg in Styles.list do
+ local row=box("TextButton",sheet,"Tier"..i,.047,.126+(i-1)*.092,.906,.079,navy,.22)
+ local badge=box("Frame",row,"Sample",.013,.105,.089,.79,cfg.roof,.24)
+ text(badge,tostring(i),0,.07,1,.86)
+ text(row,cfg.name,.128,.17,.446,.66,white,true)
+ local price=text(row,"",.564,.21,.41,.58,gold)
+ price.TextXAlignment=Enum.TextXAlignment.Right
+ choices[i]={btn=row,stroke=stroke(row,ice,2),price=price}
+ row.Activated:Connect(function()
+  if busy then return end
+  selected=i state.message=nil render(true)
+ end)
+end
+local function send(op)
+ if busy then return end
+ local id=session
+ busy=true
+ if gui.Enabled then render(false) end
+ local ok,result=pcall(remote.InvokeServer,remote,op,selected,state and state.tier,state and state.look)
+ if id~=session then return end
+ busy=false
+ if not ok or not result then
+  if gui.Enabled then state.message="Hãy thử lại tại trụ." render(false) else hide() end
+  return
+ end
+ state=result
+ if op=="State" then selected=math.min(#Styles.list,state.tier+1) end
+ gui.Enabled=true
+ render(true)
+end
+buy.Activated:Connect(function()
+ if not busy and buy.Interactable then send(if selected<=state.tier then "Equip" else "Buy") end
+end)
+local bases=workspace:WaitForChild("StealAFishWorld"):WaitForChild("Bases")
+local function bind(prompt)
+ if not prompt:IsA("ProximityPrompt") or prompt.Name~="UpgradeHouse" then return end
+ local base=prompt:FindFirstAncestor("HouseStation")
+ base=base and base.Parent
+ if not base or base.Parent~=bases then return end
+ local function update()
+  prompt.Enabled=base:GetAttribute("OwnerUserId")==player.UserId
+  if active==prompt and not prompt.Enabled then hide() end
+ end
+ local connection=base:GetAttributeChangedSignal("OwnerUserId"):Connect(update)
+ prompt.Destroying:Connect(function() connection:Disconnect() end)
+ update()
+end
+bases.DescendantAdded:Connect(bind)
+for _,v in bases:GetDescendants() do bind(v) end
+game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt)
+ if prompt.Name=="UpgradeHouse" and prompt:IsDescendantOf(bases) and not gui.Enabled and not busy then
+  active=prompt send("State")
+ end
+end)
+game:GetService("UserInputService").InputBegan:Connect(function(input)
+ if gui.Enabled and (input.KeyCode==Enum.KeyCode.Escape or input.KeyCode==Enum.KeyCode.ButtonB) then hide() end
+end)
+local cash=player:WaitForChild("leaderstats"):WaitForChild("Cash")
+cash.Changed:Connect(function()
+ if gui.Enabled and not busy then state.cash=cash.Value render(false) end
+end)
+while gui.Parent do
+ task.wait(.25)
+ if active then
+  local char=player.Character
+  local rootPart=char and char:FindFirstChild("HumanoidRootPart")
+  if not rootPart or not active.Parent or not active:IsDescendantOf(workspace) or (rootPart.Position-active.Parent.Position).Magnitude>9.5 then hide() end
+ end
+end
+]]></ProtectedString></Properties></Item></Item></Item></roblox>

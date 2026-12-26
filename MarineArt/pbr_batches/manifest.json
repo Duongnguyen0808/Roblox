@@ -1,0 +1,303 @@
+[
+  {
+    "name": "PBR_Hero1",
+    "file": "pbr_batches\\PBR_Hero1.glb",
+    "bytes": 4431996,
+    "grid": 2,
+    "species": [
+      "blue_whale",
+      "orca",
+      "great_white_shark",
+      "megalodon"
+    ]
+  },
+  {
+    "name": "PBR_Hero2",
+    "file": "pbr_batches\\PBR_Hero2.glb",
+    "bytes": 4411528,
+    "grid": 2,
+    "species": [
+      "mosasaurus",
+      "leviathan",
+      "kraken_giant_octopus",
+      "giant_sea_serpent"
+    ]
+  },
+  {
+    "name": "PBR_Hero3",
+    "file": "pbr_batches\\PBR_Hero3.glb",
+    "bytes": 4776632,
+    "grid": 2,
+    "species": [
+      "abyssal_sea_dragon",
+      "whale_shark",
+      "hammerhead_shark",
+      "tiger_shark"
+    ]
+  },
+  {
+    "name": "PBR_Set01",
+    "file": "pbr_batches\\PBR_Set01.glb",
+    "bytes": 6306492,
+    "grid": 3,
+    "species": [
+      "clownfish",
+      "anchovy",
+      "sardine",
+      "herring",
+      "mullet",
+      "blue_tang",
+      "yellow_tang",
+      "butterflyfish",
+      "damselfish"
+    ]
+  },
+  {
+    "name": "PBR_Set02",
+    "file": "pbr_batches\\PBR_Set02.glb",
+    "bytes": 6024344,
+    "grid": 3,
+    "species": [
+      "gobies",
+      "blenny",
+      "sand_lance",
+      "sprat",
+      "capelin",
+      "reef_mackerel",
+      "hermit_crab",
+      "shore_crab",
+      "sea_urchin"
+    ]
+  },
+  {
+    "name": "PBR_Set03",
+    "file": "pbr_batches\\PBR_Set03.glb",
+    "bytes": 4797272,
+    "grid": 3,
+    "species": [
+      "sand_dollar",
+      "common_starfish",
+      "sea_cucumber",
+      "blue_mussel",
+      "pacific_oyster",
+      "cockle",
+      "scallop",
+      "sea_snail",
+      "limpet"
+    ]
+  },
+  {
+    "name": "PBR_Set04",
+    "file": "pbr_batches\\PBR_Set04.glb",
+    "bytes": 5893508,
+    "grid": 3,
+    "species": [
+      "barnacle",
+      "krill",
+      "pink_shrimp",
+      "bluefin_tuna",
+      "yellowfin_tuna",
+      "pufferfish",
+      "lionfish",
+      "swordfish",
+      "barracuda"
+    ]
+  },
+  {
+    "name": "PBR_Set05",
+    "file": "pbr_batches\\PBR_Set05.glb",
+    "bytes": 6169172,
+    "grid": 3,
+    "species": [
+      "parrotfish",
+      "emperor_angelfish",
+      "flame_angelfish",
+      "red_snapper",
+      "grouper",
+      "reef_mahi_mahi",
+      "reef_flying_fish",
+      "reef_seahorse",
+      "reef_mandarin_dragonet"
+    ]
+  },
+  {
+    "name": "PBR_Set06",
+    "file": "pbr_batches\\PBR_Set06.glb",
+    "bytes": 4818512,
+    "grid": 3,
+    "species": [
+      "moon_jellyfish",
+      "box_jellyfish",
+      "sea_nettle",
+      "blue_button_jelly",
+      "comb_jelly",
+      "sea_anemone",
+      "sea_pen",
+      "brain_coral",
+      "fan_coral"
+    ]
+  },
+  {
+    "name": "PBR_Set07",
+    "file": "pbr_batches\\PBR_Set07.glb",
+    "bytes": 4970752,
+    "grid": 3,
+    "species": [
+      "nautilus",
+      "reef_cuttlefish",
+      "common_squid",
+      "blue_lobster",
+      "mantis_shrimp",
+      "spiny_lobster",
+      "stingray",
+      "manta_ray",
+      "spotted_eagle_ray"
+    ]
+  },
+  {
+    "name": "PBR_Set08",
+    "file": "pbr_batches\\PBR_Set08.glb",
+    "bytes": 5824536,
+    "grid": 3,
+    "species": [
+      "cownose_ray",
+      "electric_ray",
+      "moray_eel",
+      "ribbon_eel",
+      "conger_eel",
+      "giant_pacific_octopus",
+      "blue_ringed_octopus",
+      "flamboyant_cuttlefish",
+      "vampire_squid"
+    ]
+  },
+  {
+    "name": "PBR_Set09",
+    "file": "pbr_batches\\PBR_Set09.glb",
+    "bytes": 5329992,
+    "grid": 3,
+    "species": [
+      "dumbo_octopus",
+      "leafy_sea_dragon",
+      "stonefish",
+      "horseshoe_crab",
+      "spider_crab",
+      "king_crab",
+      "coconut_crab",
+      "decorated_crab",
+      "fiddler_crab"
+    ]
+  },
+  {
+    "name": "PBR_Set10",
+    "file": "pbr_batches\\PBR_Set10.glb",
+    "bytes": 5394368,
+    "grid": 3,
+    "species": [
+      "porcelain_crab",
+      "giant_isopod",
+      "sea_slug",
+      "blue_dragon_nudibranch",
+      "spanish_dancer_nudibranch",
+      "sea_hare",
+      "crown_of_thorns_starfish",
+      "feather_star",
+      "basket_star"
+    ]
+  },
+  {
+    "name": "PBR_Set11",
+    "file": "pbr_batches\\PBR_Set11.glb",
+    "bytes": 6063952,
+    "grid": 3,
+    "species": [
+      "mako_shark",
+      "thresher_shark",
+      "sawfish",
+      "blacktip_reef_shark",
+      "whitetip_reef_shark",
+      "bull_shark",
+      "lemon_shark",
+      "nurse_shark",
+      "zebra_shark"
+    ]
+  },
+  {
+    "name": "PBR_Set12",
+    "file": "pbr_batches\\PBR_Set12.glb",
+    "bytes": 6338108,
+    "grid": 3,
+    "species": [
+      "oceanic_whitetip_shark",
+      "sailfish",
+      "blue_marlin",
+      "goblin_shark",
+      "basking_shark",
+      "megamouth_shark",
+      "frilled_shark",
+      "greenland_shark",
+      "reef_oarfish"
+    ]
+  },
+  {
+    "name": "PBR_Set13",
+    "file": "pbr_batches\\PBR_Set13.glb",
+    "bytes": 6379964,
+    "grid": 3,
+    "species": [
+      "anglerfish",
+      "fangtooth",
+      "dragonfish",
+      "gulper_eel",
+      "barreleye",
+      "reef_giant_squid",
+      "colossal_squid",
+      "humpback_whale",
+      "reef_sperm_whale"
+    ]
+  },
+  {
+    "name": "PBR_Set14",
+    "file": "pbr_batches\\PBR_Set14.glb",
+    "bytes": 5516324,
+    "grid": 3,
+    "species": [
+      "reef_narwhal",
+      "reef_beluga_whale",
+      "reef_fin_whale",
+      "reef_gray_whale",
+      "leatherback_sea_turtle",
+      "dugong",
+      "giant_oceanic_manta",
+      "dunkleosteus",
+      "pliosaurus"
+    ]
+  },
+  {
+    "name": "PBR_Set15",
+    "file": "pbr_batches\\PBR_Set15.glb",
+    "bytes": 5774540,
+    "grid": 3,
+    "species": [
+      "ichthyosaurus",
+      "basilosaurus",
+      "kronosaurus",
+      "giant_lion_s_mane_jellyfish",
+      "portuguese_man_o_war",
+      "reef_bowhead_whale",
+      "southern_right_whale",
+      "false_killer_whale",
+      "giant_deep_sea_siphonophore"
+    ]
+  },
+  {
+    "name": "PBR_Set16",
+    "file": "pbr_batches\\PBR_Set16.glb",
+    "bytes": 1199416,
+    "grid": 3,
+    "species": [
+      "giant_oarfish_titan",
+      "giant_ancient_ammonite"
+    ]
+  }
+]

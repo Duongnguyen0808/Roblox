@@ -1,0 +1,468 @@
+assert(game.PlaceId==102237113296729)
+local e=game:GetService("ScriptEditorService")
+local edits={{game.ServerScriptService.Modules.BaseManager,[==[function BaseManager.CalcFishIncome(player, fishData)
+	local species = FishRegistry.ById[fishData.SpeciesId]
+	if not species then return 1 end
+	local mut = MutationConfig.Resolve(fishData.Mutation)
+	local tr = TraitConfig.ByName[fishData.Trait or "None"] or TraitConfig.List[1]
+	local data = DataManager.Get(player)
+	local rebBonus = RebirthConfig.GetBonuses(data and data.Rebirths or 0)
+	return math.max(1, math.floor(species.Income * mut.Multiplier * tr.Multiplier * rebBonus.IncomeMultiplier))]==],[==[function BaseManager.CalcFishIncome(player, fishData, labOverride)
+	local species = FishRegistry.ById[fishData.SpeciesId]
+	if not species then return 1 end
+	local mut = MutationConfig.Resolve(fishData.Mutation)
+	local tr = TraitConfig.ByName[fishData.Trait or "None"] or TraitConfig.List[1]
+	local data = DataManager.Get(player)
+	local rebBonus = RebirthConfig.GetBonuses(data and data.Rebirths or 0)
+	return math.max(1, math.floor(species.Income * mut.Multiplier * tr.Multiplier * rebBonus.IncomeMultiplier * (1 + .02 * (labOverride or (data and data.LabEconomy) or 0))))]==]},
+{game.ServerScriptService.MainServer,[==[data.Cash += gained]==],[==[data.Cash += gained
+                data.LabCollected = true]==]},
+{game.ServerScriptService.LabPort,[==[local modules=game.ServerScriptService.Modules
+local carry=require(modules.CarryFish)
+local steal=require(modules.StealManager)
+local toast=game.ReplicatedStorage.FishRemotes.GameEvent
+local remote=Instance.new("RemoteEvent")
+remote.Name="OceanLabPort"
+remote.OnServerEvent:Connect(function(player)
+ local char=player.Character
+ local hum=char and char:FindFirstChildOfClass("Humanoid")
+ local root=char and char:FindFirstChild("HumanoidRootPart")
+ if not root or not hum or hum.Health<=0 or hum.Sit or not workspace:FindFirstChild("OceanLab") then return end
+ local now=os.clock()
+ if now<(player:GetAttribute("NextLabRequest") or 0) then return end
+ player:SetAttribute("NextLabRequest",now+1)
+ local function warnUser(t) toast:FireClient(player,"Toast",t,{255,200,80}) end
+ if carry.Pending(player) or steal.IsCarrying(player) or player:GetAttribute("StealingTank") then
+  warnUser("Hãy trả cá về bể trước khi đến máy.") return
+ end
+ local waitLeft=(player:GetAttribute("NextPortHome") or 0)-now
+ if waitLeft>0 then warnUser("Chờ "..math.ceil(waitLeft).." giây để di chuyển.") return end
+ player:SetAttribute("NextPortHome",now+5)
+ root.AssemblyLinearVelocity=Vector3.zero
+ char:PivotTo(CFrame.lookAt(Vector3.new(34,4,-12),Vector3.new(42,4,-12)))
+ remote:FireClient(player)
+end)
+remote.Parent=game.ReplicatedStorage
+]==],[==[local modules=game.ServerScriptService.Modules
+local carry=require(modules.CarryFish)
+local steal=require(modules.StealManager)
+local toast=game.ReplicatedStorage.FishRemotes.GameEvent
+local remote=Instance.new("RemoteEvent")
+remote.Name="OceanLabPort"
+remote.OnServerEvent:Connect(function(player)
+ local char=player.Character
+ local hum=char and char:FindFirstChildOfClass("Humanoid")
+ local root=char and char:FindFirstChild("HumanoidRootPart")
+ if not root or not hum or hum.Health<=0 or hum.Sit or not workspace:FindFirstChild("OceanLab") then return end
+ local now=os.clock()
+ if now<(player:GetAttribute("NextLabRequest") or 0) then return end
+ player:SetAttribute("NextLabRequest",now+1)
+ local function warnUser(t) toast:FireClient(player,"Toast",t,{255,200,80}) end
+ if carry.Pending(player) or steal.IsCarrying(player) or player:GetAttribute("StealingTank") then
+  warnUser("Hãy trả cá về bể trước khi đến máy.") return
+ end
+ local waitLeft=(player:GetAttribute("NextPortHome") or 0)-now
+ if waitLeft>0 then warnUser("Chờ "..math.ceil(waitLeft).." giây để di chuyển.") return end
+ player:SetAttribute("NextPortHome",now+5)
+ root.AssemblyLinearVelocity=Vector3.zero
+ char:PivotTo(CFrame.lookAt(Vector3.new(25,4,0),Vector3.new(34,4,0)))
+ remote:FireClient(player)
+end)
+remote.Parent=game.ReplicatedStorage
+
+local dm=require(modules.DataManager)
+local bases=require(modules.BaseManager)
+local reb=require(game.ReplicatedStorage.Modules.Config.RebirthConfig)
+local request=Instance.new("RemoteFunction")
+request.Name="LabResearch"
+local quotes,busy,last={},{},{}
+local points={Vector3.new(34,4,0),Vector3.new(-19,4,0),Vector3.new(0,4,187),Vector3.new(22,4,174)}
+local function scan(p)
+ local d=dm.Get(p)
+ local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+ if not d or not root then return end
+ d.LabSeen=d.LabSeen or {}
+ for i,pos in points do
+  if (root.Position-pos).Magnitude<22 then d.LabSeen[tostring(i)]=true end
+ end
+ p:SetAttribute("LabPins",d.LabPins or "")
+end
+task.spawn(function()
+ while task.wait(2) do
+  for _,p in game.Players:GetPlayers() do scan(p) end
+ end
+end)
+game.Players.PlayerRemoving:Connect(function(p) quotes[p]=nil last[p]=nil end)
+local function offer(p,d,key,base)
+ local level=d[key] or 0
+ local price=({200,5449})[level+1]
+ local before,after,count=0,0,0
+ for _,tank in base.Tanks:GetChildren() do
+  local st=bases.TankState[tank]
+  if st and st.FishData and not st.Arrives then
+   count+=1
+   before+=bases.CalcFishIncome(p,st.FishData)
+   after+=bases.CalcFishIncome(p,st.FishData,math.min(2,level+1))
+  end
+ end
+ local msg
+ if not price then msg="Đã đạt cấp II"
+ elseif count==0 or not d.LabCollected then msg="Đặt cá và tự thu tiền tại bể trước."
+ elseif level==1 and d.Rebirths<4 then msg="Cấp II cần Rebirth 4"
+ elseif d.Cash<price then msg="Thiếu $"..math.ceil(price-d.Cash) end
+ local target=reb.GetNext(d.Rebirths,bases.GetMaxSlots(p))
+ return {key=key,level=level,price=price,cash=math.floor(d.Cash),before=before,after=after,
+  rebirth=d.Rebirths,need=target and target.CashRequired,reason=msg,
+  seen=d.LabSeen,pins=d.LabPins or ""}
+end
+local function handle(p,op,key,arg)
+ local now=os.clock()
+ if busy[p] or now-(last[p] or -10)<.12 then return "Đợi một chút rồi thử lại." end
+ last[p]=now
+ local d=dm.Get(p)
+ local base=bases.PlayerBase[p]
+ local char=p.Character
+ local root=char and char:FindFirstChild("HumanoidRootPart")
+ local hum=char and char:FindFirstChildOfClass("Humanoid")
+ local lab=workspace:FindFirstChild("OceanLab")
+ if not d or not base or not root or not hum or hum.Health<=0 or not lab or
+  (root.Position-lab.Panel.Position).Magnitude>11 then return "Hãy đứng cạnh máy." end
+ if key~="LabRadar" and key~="LabEconomy" then return "Nhánh không hợp lệ." end
+ scan(p)
+ local q=offer(p,d,key,base)
+ local old=quotes[p]
+ quotes[p]=nil
+ if op=="quote" then
+  q.token=game.HttpService:GenerateGUID(false)
+  q.expires=now+30
+  quotes[p]=q
+  return q
+ end
+ if op=="pin" and key=="LabRadar" and q.level>0 and type(arg)=="number" and points[arg] and q.seen[tostring(arg)] then
+  local id=tostring(arg)
+  if q.pins:find(id,1,true) then d.LabPins=q.pins:gsub(id,"")
+  else d.LabPins=(q.pins..id):sub(-q.level) end
+  scan(p)
+ elseif op=="buy" and old and old.token==arg and old.key==key and now<old.expires and not q.reason and
+  old.level==q.level and old.rebirth==q.rebirth and old.cash==q.cash and old.before==q.before and old.after==q.after then
+  d.Cash-=q.price
+  d[key]=q.level+1
+  bases.SyncPlayerTanksToData(p)
+ else return "Báo giá đã đổi. Mở lại để kiểm tra." end
+ busy[p]=true
+ local ok,saved=pcall(dm.Save,p)
+ busy[p]=nil
+ if not ok or not saved then
+  return "Đã áp dụng trong phiên. Chưa xác nhận lưu, đừng mua lại."
+ end
+ return if op=="pin" then "Đã cập nhật ghim." else "Nâng cấp thành công!"
+end
+request.OnServerInvoke=handle
+request.Parent=game.ReplicatedStorage
+]==]},
+{game.StarterPlayer.StarterPlayerScripts.LabShortcut,[==[local player=game.Players.LocalPlayer
+local pg=player:WaitForChild("PlayerGui")
+local hud=pg:WaitForChild("StealAFishHUD")
+local dock=pg:WaitForChild("DockShortcuts")
+local home
+repeat home=dock:FindFirstChild("Home") or hud:FindFirstChild("Home") if not home then task.wait(.1) end until home
+local rgb=Color3.fromHex
+local function item(parent,kind,txt,color)
+ local a=Instance.new(kind)
+ a.BorderSizePixel=0
+ if color then a.BackgroundColor3=rgb(color) else a.BackgroundTransparency=1 end
+ if txt then
+  a.Text=txt a.TextScaled=true a.Font=Enum.Font.FredokaOne
+  a.TextColor3=rgb("FFFFFF")
+  local edge=Instance.new("UIStroke",a)
+  edge.Color=rgb("111638") edge.Thickness=1.6
+ end
+ a.Parent=parent
+ return a
+end
+local function rim(a,r,c)
+ Instance.new("UICorner",a).CornerRadius=UDim.new(0,r)
+ local line=Instance.new("UIStroke",a)
+ line.ApplyStrokeMode=Enum.ApplyStrokeMode.Border line.Thickness=2 line.Color=rgb(c)
+end
+local btn=item(home.Parent,"TextButton","","FFFFFF")
+btn.Name="OceanLabButton" btn.AnchorPoint=Vector2.new(.5,.5)
+rim(btn,28,"101A3A")
+local grad=Instance.new("UIGradient",btn)
+grad.Rotation=90
+grad.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,rgb("ABFFFF")),ColorSequenceKeypoint.new(.42,rgb("03E6D0")),ColorSequenceKeypoint.new(.53,rgb("00BDBA")),ColorSequenceKeypoint.new(1,rgb("007493"))})
+local inner=item(btn,"Frame")
+inner.Position=UDim2.fromOffset(2,2) inner.Size=UDim2.new(1,-4,1,-4)
+rim(inner,28,"83FFF1")
+local title=item(btn,"TextLabel","ĐẾN MÁY")
+title.Position=UDim2.fromScale(.285,.15) title.Size=UDim2.fromScale(.645,.69)
+local icon=item(btn,"Frame")
+icon.Size=UDim2.fromScale(.22,.78) icon.Position=UDim2.fromScale(.05,.11)
+for _,a in {0,60,120} do
+ local ring=item(icon,"Frame")
+ ring.Size=UDim2.fromScale(1,.43) ring.Position=UDim2.fromScale(0,.285) ring.Rotation=a
+ rim(ring,28,"151B52")
+ local stroke=item(ring,"Frame")
+ stroke.Size=UDim2.fromScale(.92,.85) stroke.Position=UDim2.fromScale(.04,.075)
+ rim(stroke,28,"FFFFFF")
+ stroke.UIStroke.Thickness=1
+end
+local core=item(icon,"Frame",nil,"FFB614")
+core.Size=UDim2.fromScale(.34,.34) core.Position=UDim2.fromScale(.33,.33)
+rim(core,20,"492247")
+local function layout()
+ if not home.Parent then return end
+ btn.Parent=home.Parent btn.Visible=home.Visible
+ local w=home.Size.X.Offset
+ local h=math.round(w*.265)
+ local x=home.Position.X.Offset
+ local y=home.Position.Y.Offset
+ btn.Size=UDim2.fromOffset(w*.93,h)
+ if home.Parent.AbsoluteSize.X*.5+x-1.44*w<14 then
+  btn.Position=UDim2.new(.5,x,0,y+h+9)
+ else
+  btn.Position=UDim2.new(.5,x-w-4,0,y)
+ end
+end
+for _,k in {"Position","Size","Parent","Visible"} do home:GetPropertyChangedSignal(k):Connect(layout) end
+hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+layout()
+local panel=item(dock,"Frame",nil,"102947")
+panel.Name="LabPreview" panel.Visible=false panel.AnchorPoint=Vector2.new(.5,.5)
+panel.Position=UDim2.fromScale(.5,.5)
+panel.Size=UDim2.fromScale(.86,.65)
+Instance.new("UISizeConstraint",panel).MaxSize=Vector2.new(428,275)
+rim(panel,18,"53F5E0")
+local function row(y,h,text)
+ local l=item(panel,"TextLabel",text)
+ l.Position=UDim2.fromScale(.05,y) l.Size=UDim2.fromScale(.90,h)
+ return l
+end
+row(.05,.14,"NGHIÊN CỨU HẢI DƯƠNG").TextColor3=rgb("6BFFDD")
+row(.24,.10,"Kinh tế biển     +2%  →  +4% thu nhập")
+row(.39,.10,"Radar hàng hải     1  →  2 điểm ghim")
+row(.54,.09,"Cấp I   $200     •     Cấp II   $5.449  (R4)").TextColor3=rgb("FFD56A")
+row(.66,.08,"Xem trước • Chưa mở giao dịch")
+local close=item(panel,"TextButton","Đóng","087E84")
+close.Position=UDim2.fromScale(.30,.8) close.Size=UDim2.fromScale(.4,.14)
+rim(close,12,"52DED4")
+close.Activated:Connect(function() panel.Visible=false end)
+local prompts=game:GetService("ProximityPromptService")
+prompts.PromptTriggered:Connect(function(p,who)
+ local lab=workspace:FindFirstChild("OceanLab")
+ if who==player and lab and p.Name=="Research" and p:IsDescendantOf(lab) then panel.Visible=true end
+end)
+local remote=game.ReplicatedStorage:WaitForChild("OceanLabPort")
+btn.Activated:Connect(function() remote:FireServer() end)
+remote.OnClientEvent:Connect(function()
+ local camera=workspace.CurrentCamera
+ if camera then camera.CFrame=CFrame.lookAt(Vector3.new(23,8,-12),Vector3.new(42,4,-12)) end
+end)
+]==],[==[local player=game.Players.LocalPlayer
+local pg=player:WaitForChild("PlayerGui")
+local hud=pg:WaitForChild("StealAFishHUD")
+local dock=pg:WaitForChild("DockShortcuts")
+local home
+repeat home=dock:FindFirstChild("Home") or hud:FindFirstChild("Home") if not home then task.wait(.1) end until home
+local rgb=Color3.fromHex
+local function item(parent,kind,txt,color)
+ local a=Instance.new(kind)
+ a.BorderSizePixel=0
+ if color then a.BackgroundColor3=rgb(color) else a.BackgroundTransparency=1 end
+ if txt then
+  a.Text=txt a.TextScaled=true a.Font=Enum.Font.FredokaOne
+  a.TextColor3=rgb("FFFFFF")
+  local edge=Instance.new("UIStroke",a)
+  edge.Color=rgb("111638") edge.Thickness=1.6
+ end
+ a.Parent=parent
+ return a
+end
+local function rim(a,r,c)
+ Instance.new("UICorner",a).CornerRadius=UDim.new(0,r)
+ local line=Instance.new("UIStroke",a)
+ line.ApplyStrokeMode=Enum.ApplyStrokeMode.Border line.Thickness=2 line.Color=rgb(c)
+end
+local btn=item(home.Parent,"TextButton","","FFFFFF")
+btn.Name="OceanLabButton" btn.AnchorPoint=Vector2.new(.5,.5)
+rim(btn,28,"101A3A")
+local grad=Instance.new("UIGradient",btn)
+grad.Rotation=90
+grad.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,rgb("ABFFFF")),ColorSequenceKeypoint.new(.42,rgb("03E6D0")),ColorSequenceKeypoint.new(.53,rgb("00BDBA")),ColorSequenceKeypoint.new(1,rgb("007493"))})
+local inner=item(btn,"Frame")
+inner.Position=UDim2.fromOffset(2,2) inner.Size=UDim2.new(1,-4,1,-4)
+rim(inner,28,"83FFF1")
+local title=item(btn,"TextLabel","ĐẾN MÁY")
+title.Position=UDim2.fromScale(.285,.15) title.Size=UDim2.fromScale(.645,.69)
+local icon=item(btn,"Frame")
+icon.Size=UDim2.fromScale(.22,.78) icon.Position=UDim2.fromScale(.05,.11)
+for _,a in {0,60,120} do
+ local ring=item(icon,"Frame")
+ ring.Size=UDim2.fromScale(1,.43) ring.Position=UDim2.fromScale(0,.285) ring.Rotation=a
+ rim(ring,28,"151B52")
+ local stroke=item(ring,"Frame")
+ stroke.Size=UDim2.fromScale(.92,.85) stroke.Position=UDim2.fromScale(.04,.075)
+ rim(stroke,28,"FFFFFF")
+ stroke.UIStroke.Thickness=1
+end
+local core=item(icon,"Frame",nil,"FFB614")
+core.Size=UDim2.fromScale(.34,.34) core.Position=UDim2.fromScale(.33,.33)
+rim(core,20,"492247")
+local function layout()
+ if not home.Parent then return end
+ btn.Parent=home.Parent btn.Visible=home.Visible
+ local w=home.Size.X.Offset
+ local h=math.round(w*.265)
+ local x=home.Position.X.Offset
+ local y=home.Position.Y.Offset
+ btn.Size=UDim2.fromOffset(w*.93,h)
+ if home.Parent.AbsoluteSize.X*.5+x-1.44*w<14 then
+  btn.Position=UDim2.new(.5,x,0,y+h+9)
+ else
+  btn.Position=UDim2.new(.5,x-w-4,0,y)
+ end
+end
+for _,k in {"Position","Size","Parent","Visible"} do home:GetPropertyChangedSignal(k):Connect(layout) end
+hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+layout()
+local layer=Instance.new("ScreenGui")
+layer.Name="OceanResearch" layer.ResetOnSpawn=false layer.DisplayOrder=200 layer.Parent=pg
+local panel=item(layer,"Frame",nil,"102947")
+panel.Name="LabPreview" panel.Visible=false panel.AnchorPoint=Vector2.new(.5,.5)
+panel.Position=UDim2.fromScale(.5,.5)
+panel.Size=UDim2.fromScale(.93,.86)
+Instance.new("UISizeConstraint",panel).MaxSize=Vector2.new(470,356)
+rim(panel,18,"53F5E0")
+local function row(y,h,text)
+ local l=item(panel,"TextLabel",text)
+ l.Position=UDim2.fromScale(.05,y) l.Size=UDim2.fromScale(.90,h)
+ return l
+end
+row(.05,.14,"NGHIÊN CỨU HẢI DƯƠNG").TextColor3=rgb("6BFFDD")
+local function button(x,y,w,txt)
+ local b=item(panel,"TextButton",txt,"12526E")
+ b.Size=UDim2.fromScale(w,.115) b.Position=UDim2.fromScale(x,y)
+ rim(b,10,"48CCDA")
+ return b
+end
+local economy=button(.045,.215,.44,"Kinh tế biển")
+local radar=button(.515,.215,.44,"Radar")
+local effect=row(.36,.09,"")
+local cost=row(.47,.08,"")
+local info=row(.57,.08,"")
+local note=row(.685,.09,"")
+note.TextColor3=rgb("FFD16C")
+local buy=button(.05,.825,.58,"")
+local close=button(.66,.825,.29,"Đóng")
+local points={Vector3.new(34,4,0),Vector3.new(-19,4,0),Vector3.new(0,4,187),Vector3.new(22,4,174)}
+local names={"Máy","Titan","Bến","Ghép"}
+local pins={}
+local remote=game.ReplicatedStorage:WaitForChild("OceanLabPort")
+local api=game.ReplicatedStorage:WaitForChild("LabResearch")
+local key,q,confirm,working
+local function change(qt)
+ q=qt confirm=false
+ economy.BackgroundColor3=rgb(key=="LabEconomy" and "048C89" or "123D56")
+ radar.BackgroundColor3=rgb(key=="LabRadar" and "048C89" or "123D56")
+ local econ=key=="LabEconomy"
+ local n=q.level
+ local diff=q.after-q.before
+ local showPins=not econ and n>0
+ effect.Text=if econ then ("+"..n*2 .."% → +"..(math.min(n+1,2)*2).."%   •   $"..q.before.." → $"..q.after.."/s") else ("Ghim "..n.." → "..math.min(n+1,2).." điểm • ghé để mở")
+ cost.Text="Ví $"..q.cash..(q.price and "   •   Nâng chắc $"..q.price or "   •   Cấp tối đa")
+ info.Visible=not showPins
+ info.Text=if econ then (if not q.price then "Đã áp dụng đủ mức cộng." elseif diff==0 then "Đàn cá hiện tại chưa tăng thu nhập." else "Thời gian hoàn vốn khoảng "..math.ceil(q.price/diff).." giây") else "Ghim điểm đã ghé trên bản đồ cảng"
+ note.Text=q.reason or "Giữ qua Rebirth • Không tự thu tiền"
+ buy.Visible=q.reason==nil
+ buy.Text="Xem xác nhận"
+ for i,b in pins do
+  b.Visible=showPins
+  b.Text=(q.pins:find(tostring(i)) and "✓ " or "")..names[i]
+  b.BackgroundColor3=rgb(q.seen[tostring(i)] and "047A84" or "354056")
+ end
+end
+local function send(op,k,arg)
+ if working then return end
+ working=true
+ local ok,result=pcall(api.InvokeServer,api,op,k,arg)
+ working=false
+ if not panel.Visible then return end
+ if ok and type(result)=="table" then key=k change(result) return end
+ buy.Visible=false
+ note.Text=ok and result or "Mất kết nối • kiểm tra lại cấp"
+ if op~="quote" then
+  local msg=note.Text
+  task.delay(.22,function()
+   if panel.Visible and key==k and not working then send("quote",k) note.Text=msg end
+  end)
+ end
+end
+for i,name in names do
+ local b=button(.045+(i-1)*.23,.56,.21,name)
+ pins[i]=b b.Visible=false
+ b.Activated:Connect(function()
+  if not q or not q.seen[tostring(i)] then note.Text="Hãy ghé điểm này trước." return end
+  send("pin","LabRadar",i)
+ end)
+end
+economy.Activated:Connect(function() send("quote","LabEconomy") end)
+radar.Activated:Connect(function() send("quote","LabRadar") end)
+buy.Activated:Connect(function()
+ if not q or q.reason or working then return end
+ if confirm then send("buy",key,q.token) return end
+ confirm=true
+ local left=q.cash-q.price
+ note.Text="Còn $"..left..(q.need and "   •   Thiếu $"..math.max(0,q.need-left).." cho Rebirth" or "")
+ buy.Text="Xác nhận −$"..q.price
+end)
+close.Activated:Connect(function() panel.Visible=false end)
+game:GetService("ProximityPromptService").PromptTriggered:Connect(function(p,who)
+ if who~=player or p.Name~="Research" or not p:IsDescendantOf(workspace.OceanLab) then return end
+ panel.Visible=true buy.Visible=false q=nil
+ effect.Text="" cost.Text="" info.Text="" note.Text="Đang kiểm tra..."
+ for _,b in pins do b.Visible=false end
+ send("quote","LabEconomy")
+end)
+btn.Activated:Connect(function() remote:FireServer() end)
+remote.OnClientEvent:Connect(function()
+ local camera=workspace.CurrentCamera
+ if camera then camera.CFrame=CFrame.lookAt(Vector3.new(14,8,0),Vector3.new(34,5,0)) end
+end)
+local markers={}
+for i,pos in points do
+ local bb=Instance.new("BillboardGui")
+ bb.Size=UDim2.fromOffset(145,34) bb.AlwaysOnTop=true bb.Enabled=false
+ local pin=Instance.new("Part")
+ pin.Name="LocalLabPin" pin.Anchored=true pin.Transparency=1 pin.CanCollide=false pin.CanTouch=false pin.CanQuery=false
+ pin.Position=pos+Vector3.new(0,7,0) pin.Parent=workspace
+ layer.Destroying:Connect(function() pin:Destroy() end)
+ bb.Adornee=pin
+ bb.Parent=layer
+ local label=item(bb,"TextLabel",names[i],"104567")
+ label.Size=UDim2.fromScale(1,1)
+ markers[i]=label
+end
+while layer.Parent do
+ local r=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+ local lab=workspace:FindFirstChild("OceanLab")
+ if not r or not lab or (r.Position-lab.Panel.Position).Magnitude>12 then panel.Visible=false end
+ for i,label in markers do
+  local distance=r and math.floor((r.Position-points[i]).Magnitude) or 0
+  label.Parent.Enabled=distance>10 and (player:GetAttribute("LabPins") or ""):find(tostring(i))~=nil
+  label.Text=names[i].."  •  "..distance.." stud"
+ end
+ task.wait(.25)
+end]==]}}
+for _,v in edits do v[2],v[3]=v[3],v[2] end
+local function apply(v,s)
+ local i,j=string.find(s,v[2],1,true)
+ assert(i and not string.find(s,v[2],j+1,true),v[1].Name)
+ return s:sub(1,i-1)..v[3]..s:sub(j+1)
+end
+for _,v in edits do apply(v,e:GetEditorSource(v[1])) end
+for _,v in edits do e:UpdateSourceAsync(v[1],function(s)return apply(v,s)end) end
+local m=workspace.OceanLab
+if m:GetScale()>1.35 and (m:GetPivot().Position-Vector3.new(34,.62,0)).Magnitude<.01 then
+ m:ScaleTo(1) m:PivotTo(CFrame.new(42,.62,-12)) m.Panel.Research.MaxActivationDistance=9
+end
+return #edits

@@ -1,0 +1,9 @@
+{
+  "name": "GameKitHarborDemo",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {"$className": "ReplicatedStorage", "GameKitShared": {"$path": "src/shared"}},
+    "ServerScriptService": {"$className": "ServerScriptService", "GameKitServer": {"$path": "src/server"}},
+    "StarterPlayer": {"$className": "StarterPlayer", "StarterPlayerScripts": {"$className": "StarterPlayerScripts", "GameKitClient": {"$path": "src/client"}}}
+  }
+}

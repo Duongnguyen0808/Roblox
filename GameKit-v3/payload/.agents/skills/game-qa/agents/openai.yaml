@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game QA and Release"
+  short_description: "Reproduce regressions and check builds before release"
+  default_prompt: "Use $game-qa to reproduce the bug and build a focused regression matrix."

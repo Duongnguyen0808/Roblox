@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Performance"
+  short_description: "Profile frame spikes, mobile memory and rendering costs"
+  default_prompt: "Use $game-performance to compare the same scene on a target device before and after."
