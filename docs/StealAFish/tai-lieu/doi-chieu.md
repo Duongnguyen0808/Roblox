@@ -33,7 +33,7 @@ Các ảnh bên dưới mở trực tiếp từ thư viện quảng bá Steam c�
 
 ## Thiết kế địch dưới nước và nhịp căng thẳng
 
-[Hai địch của rạn](quai-bien.md) · [Ca kiểm thử](../13-kiem-thu.md)
+[Thám hiểm đảo](../dang-lam/08-tham-hiem.md) · [Ca kiểm thử](../13-kiem-thu.md)
 
 | Nguồn đọc | Quan sát | Áp dụng và điều cần tránh |
 |---|---|---|

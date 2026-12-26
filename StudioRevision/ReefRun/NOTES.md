@@ -1,6 +1,6 @@
 # ReefTrial • Studio rehearsal
 
-Target Steal A Fish 102237113296729. Studio-only, no deployment or profile writes. [Vietnamese encounter guide](../../docs/StealAFish/tai-lieu/quai-bien.md). Start via F6 or the local pier prompt in a test session. Real characters stay in the original world. Surface and reef are separate scenes in a local ViewportFrame, with server-owned disposable state. No persistent rewards.
+Target Steal A Fish 102237113296729. Studio-only, no deployment or profile writes. Start via F6 or the local pier prompt in a test session. Real characters stay in the original world. Surface and reef are separate scenes in a local ViewportFrame, with server-owned disposable state. No persistent rewards.
 
 | Local source | Studio Edit instance |
 |---|---|

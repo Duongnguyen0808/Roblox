@@ -4,7 +4,7 @@
 
 ## Độ khó của rạn 2.5D
 
-[Hồ sơ quái](tai-lieu/quai-bien.md) · [Kiểm thử lặp lại](../../StudioRevision/ReefRun/verify.luau)
+[Rương trên đảo](dang-lam/08-tham-hiem.md) · [Kiểm thử lặp lại](../../StudioRevision/ReefRun/verify.luau)
 
 Bản tập chạy bước cố định 0,05 giây, tách phần dựng hình khỏi va chạm. Máy chủ kiểm tra ý định, tính vị trí và oxy. Máy khách nhận trạng thái khoảng 10 lần/giây rồi nội suy. Không dùng thời gian quay camera để tính thời hạn né.
 

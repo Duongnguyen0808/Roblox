@@ -4,15 +4,9 @@
 
 Thiết kế ngày 26/12/2026 cho Studio Edit 102237113296729. Tải tệp HTML về và mở bằng trình duyệt nếu trình xem Markdown không chạy HTML. Mẫu dùng dữ liệu giả, hoạt động ngoại tuyến. Có bản tập tách riêng trong Studio Edit. Bảng giá và tiến độ bền vững vẫn là đề xuất.
 
-## Chơi thử rạn và quái
+## Thám hiểm đảo
 
-**Studio → Play → F6**, hoặc tới cột đèn sau nhà và nhấn **F**. Tập trong cùng phiên máy chủ bằng một khung cảnh riêng. Lái bè 3D với W/A/S/D, thả ga ở phao rồi giữ E để chuyển sang lặn 2.5D. Xung đẩy bằng Q, thoát bằng F6 hoặc nút Thoát. Đường dễ là bơi gần mặt nước rồi lặn thẳng xuống từng mục tiêu. Bản tập có đường về cảng bằng S.
-
-[Đọc sơ đồ rạn và quái](tai-lieu/quai-bien.md) · [Mã nguồn bản tập](../../StudioRevision/ReefRun/NOTES.md) · [Điểm đã và chưa kiểm thử](13-kiem-thu.md)
-
-**Đã có trong bản tập** gồm bè, một rạn, cá hề, bia, sò, oxy, Thợ Lặn Rỗng và Tua Neo. Dùng vật thể dựng riêng trong ViewportFrame. Nhân vật thật vẫn ở bản đồ gốc. Hệ thống không cộng vào ví, bể hay kho thật. Chỉ bộ đếm trượt sò được giữ giữa các lượt trong cùng phiên của người chơi. Bản tập không có giới hạn 120 giây. HTML cũ chỉ minh họa các màn hình, không chứa mã điều khiển quái.
-
-**Chưa triển khai** gồm di chuyển nhân vật thật qua phao, biển chung nhìn thấy tàu của bạn, nâng cấp thân tàu, lưu tiến độ, các vùng xa và boss. Nếu mở cho người chơi thật phải xử lý tình trạng nhân vật ở bến, chặn hành động xung đột và kiểm tra hồ sơ theo trang 13.
+[Lái thuyền lên đảo tìm rương tiền và thuốc](dang-lam/08-tham-hiem.md) là hướng thiết kế mới. Bản tập F6 cũ chỉ dùng trong Studio.
 
 ## Chỉ làm sáu phần này, theo thứ tự dưới đây
 
@@ -21,7 +15,7 @@ Thiết kế ngày 26/12/2026 cho Studio Edit 102237113296729. Tải tệp HTML 
 | 1 | [12 · Cân bằng](12-can-bang.md) | Chốt ngân sách thưởng và chi phí phương tiện | Chạy lại được mô hình, không cần mua lượt |
 | 2 | [13 · Lưu và kiểm thử](13-kiem-thu.md) | Mã chuyến, ghi một lần, khôi phục | Thử ngắt kết nối không mất hay nhân đồ |
 | 3 | [06 · Nhà và bến](da-hoan-thanh/06-can-cu.md) *(Đã hoàn thành)* | Một bến mỗi nhà, bè miễn phí, xuồng nâng cấp | Cả 8 bến dùng được, không đụng tường hoặc mở cửa sau cho trộm |
-| 4 | [08 · Đi biển và lặn](dang-lam/08-tham-hiem.md) *(Đang làm)* | Một rạn, bắt cá, mở sò và quay về | Người mới tự mang được cá đầu tiên về |
+| 4 | [08 · Lên đảo tìm kho báu](dang-lam/08-tham-hiem.md) *(Đang làm)* | Cập đảo, tìm rương và nhận tiền hoặc thuốc | Mỗi lượt mở chỉ trao thưởng một lần |
 | 5 | [01 · Nghiên cứu](da-hoan-thanh/01-phong-nghien-cuu.md) *(Đã hoàn thành)* | Chọn nâng kinh tế biển theo độ hiếm cá & thời gian chờ | Xem được lợi ích thực và tiền còn thiếu cho Rebirth |
 | 6 | [09 · Boss](09-boss.md) | Cứu một sinh vật bị mắc lưới, chơi đơn hoặc cùng nhóm | Kiểm đủ công với 1, 4 và 8 người |
 

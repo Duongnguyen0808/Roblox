@@ -4,7 +4,7 @@
 
 ## Bản thử bến · điều kiện nhận bàn giao
 
-Đọc [06](06-can-cu.md), [08](08-tham-hiem.md), [09](09-boss.md) và [mô hình số](12-can-bang.md). Chỉ thử trên dữ liệu tạm. Không để người đang chơi phải dừng phiên để kiểm tra tài liệu. Phạm vi đầu tiên gồm một bến mẫu, một rạn, bè và xuồng, sau đó nhân ra 8 vị trí.
+Đọc [06](06-can-cu.md), [08](dang-lam/08-tham-hiem.md), [09](09-boss.md) và [mô hình số](12-can-bang.md). Chỉ thử trên dữ liệu tạm. Không để người đang chơi phải dừng phiên để kiểm tra tài liệu. Phạm vi đầu tiên gồm một bến mẫu, một rạn, bè và xuồng, sau đó nhân ra 8 vị trí.
 
 ### Bằng chứng hiện có
 

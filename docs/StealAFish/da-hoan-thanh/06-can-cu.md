@@ -4,7 +4,7 @@
 
 ## Mốc thử hiện tại
 
-Mỗi máy khách Studio có thể thấy một bè mô hình và trụ đèn tại nhà của chính mình, dùng BaseId để chọn bờ. Cột ở |X| = 133 và bè ở |X| = 140 là điểm mở bài tập. Các bộ phận không va chạm, không thể bước lên làm cầu. Mở bằng F tại trụ hay F6 từ xa trong Studio. Bản thử lái theo trục ngang và dọc trên mặt nước 3D. Khi xuống nước khóa vào mặt phẳng ngang của [rạn tập](tai-lieu/quai-bien.md). Bản hoàn thiện dưới đây mở rộng thành bến có thể đi bộ và điều khiển theo hướng tàu.
+Mỗi máy khách Studio có thể thấy một bè mô hình và trụ đèn tại nhà của chính mình, dùng BaseId để chọn bờ. Cột ở |X| = 133 và bè ở |X| = 140 là điểm mở bài tập. Các bộ phận không va chạm, không thể bước lên làm cầu. Mở bằng F tại trụ hay F6 từ xa trong Studio. Bản thử lái theo trục ngang và dọc trên mặt nước 3D. Khi xuống nước khóa vào mặt phẳng ngang của rạn tập cũ. Bản hoàn thiện dưới đây mở rộng thành bến có thể đi bộ và điều khiển theo hướng tàu.
 
 ## Bố trí đúng bản đồ hiện có
 

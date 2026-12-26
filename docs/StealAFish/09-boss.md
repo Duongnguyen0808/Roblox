@@ -1,10 +1,10 @@
 # 09 · Cứu hộ ngoài khơi
 
-[Danh mục](README.md) · [Mẫu giao diện](tai-lieu/ben-ca.html#boss) · [Kỹ năng lặn](08-tham-hiem.md) · [Đối chiếu Salmon Run](tai-lieu/doi-chieu.md)
+[Danh mục](README.md) · [Mẫu giao diện](tai-lieu/ben-ca.html#boss) · [Tìm kho báu](dang-lam/08-tham-hiem.md) · [Đối chiếu Salmon Run](tai-lieu/doi-chieu.md)
 
 ## Nối bài tập địch thường với boss
 
-[Thợ Lặn Rỗng và Tua Neo](tai-lieu/quai-bien.md) dạy hai phản xạ trước khi bước vào cứu hộ. Đợt sóng dùng cùng dải cảnh báo hướng cố định. Vùng van dùng vòng tròn đặt tại điểm cũ. Giữ một đòn cảnh báo mỗi người, không thả quái thường ngay trên dây đang gỡ. Tạm ngắt đòn mới từ lúc bắt đầu nạp bình tới khi chủ động rời phao. Mọi cá lớn vẫn là đối tượng quan sát hoặc cứu. Boss thử nghiệm sau này là búi lưới nhiễm rong quấn quanh sinh vật đó. Sự kiện này chưa có trong mã rạn tập.
+Thợ Lặn Rỗng và Tua Neo trong bản tập cũ dạy hai phản xạ trước khi bước vào cứu hộ. Đợt sóng dùng cùng dải cảnh báo hướng cố định. Vùng van dùng vòng tròn đặt tại điểm cũ. Giữ một đòn cảnh báo mỗi người, không thả quái thường ngay trên dây đang gỡ. Tạm ngắt đòn mới từ lúc bắt đầu nạp bình tới khi chủ động rời phao. Mọi cá lớn vẫn là đối tượng quan sát hoặc cứu. Boss thử nghiệm sau này là búi lưới nhiễm rong quấn quanh sinh vật đó. Sự kiện này chưa có trong mã rạn tập.
 
 ## Từ rạn ra biển động
 
